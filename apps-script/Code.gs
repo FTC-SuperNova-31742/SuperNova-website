@@ -5,8 +5,25 @@ const ADMIN_SPREADSHEET_ID = "1ns9RLojmf8AaNKSYVvqHISWrg9uHx3tzrH2rEga8kwM";
 const ADMIN_SETTINGS_SHEET = "Settings";
 const ADMIN_EVENTS_SHEET = "Events";
 const ADMIN_RESOURCES_SHEET = "Resources";
+const ADMIN_ANNOUNCEMENTS_SHEET = "Announcements";
+const ADMIN_MENTORS_SHEET = "Mentors";
+const ADMIN_CONTENT_SHEET = "Page Content";
 const TEAM_CALENDAR_ID = "bvmsftc@gmail.com";
 const ADMIN_PASSWORD = "supernova";
+
+const EVENT_HEADERS = ["ID", "Title", "Date", "Start Time", "End Time", "Location", "Category", "Visibility", "Calendar Event ID"];
+const ANNOUNCEMENT_HEADERS = ["ID", "Title", "Message", "Start Date", "End Date"];
+const MENTOR_HEADERS = ["ID", "Name", "Role", "Image", "Description", "Sort Order"];
+const CONTENT_HEADERS = ["Page", "Key", "Value"];
+const DEFAULT_MENTORS = [
+  ["mentor-1", "Tej Shah", "Head Coach", "assets/mugshots/Tej-Shah.jpg", "Tej Shah manages the entire team through logistics, meeting planning, and team guidance, while also guiding the software department.", 10],
+  ["mentor-2", "Yutong Zhu", "Lead Software Mentor", "assets/mugshots/Yutong-Zhu.jpg", "Yutong Zhu guides the software department and teaches Java and block-based programming.", 20],
+  ["mentor-3", "Leonardo Luna", "Mechanical Mentor", "assets/mugshots/Leonardo-Luna.jpg", "Leonardo Luna helps the mechanical department with fabrication and assembly of the robot.", 30],
+  ["mentor-4", "Max Zamora", "Lead Mechanical Mentor", "assets/mugshots/MaxZAMORA.png", "Max Zamora ensures the mechanical department is well organized and helps with robot design and assembly.", 40],
+  ["mentor-5", "Jayden Mendoza", "Lead Media Mentor", "assets/mugshots/Jayden Mendoza.png", "Jayden Mendoza ensures meetings and events are filmed, edits team videos, and also helps the software team.", 50],
+  ["mentor-6", "Gavin Cook", "Operations Mentor", "assets/mugshots/Gavin-Cook.png", "Gavin Cook helps in any department where support is needed, especially when teams require additional assistance.", 60],
+  ["mentor-7", "Jhon Odle", "Mechanical Mentor", "assets/mugshots/Jhon-Odle.png", "Jhon Odle assists the mechanical team with fabrication, assembly, and robot design, helping students develop their skills.", 70]
+];
 
 const HEADERS = [
   "Timestamp",
@@ -94,12 +111,17 @@ function doGet(request) {
   const action = request && request.parameter ? request.parameter.action : "";
   const type = request && request.parameter ? request.parameter.type : "";
 
+  if ((type || action === "events" || action === "announcements")
+      && request.parameter.admin_token !== ADMIN_PASSWORD) {
+    return jsonpResponse({ ok: false, error: "Unauthorized" }, callback);
+  }
+
   if (action === "settings" || type === "settings") {
     return jsonpResponse({ ok: true, settings: getAdminSettings() }, callback);
   }
 
   if (action === "events" || type === "events") {
-    return jsonpResponse({ ok: true, events: getAdminEvents() }, callback);
+    return jsonpResponse({ ok: true, events: getManageableEvents() }, callback);
   }
 
   if (action === "public_events") {
@@ -108,6 +130,23 @@ function doGet(request) {
 
   if (action === "resources" || type === "resources") {
     return jsonpResponse({ ok: true, resources: getAdminResources() }, callback);
+  }
+
+  if (action === "announcements" || type === "announcements") {
+    return jsonpResponse({ ok: true, announcements: getAdminAnnouncements() }, callback);
+  }
+
+  if (action === "public_announcements") {
+    return jsonpResponse({ ok: true, announcements: getPublicAnnouncements() }, callback);
+  }
+
+  if (action === "mentors" || type === "mentors") {
+    return jsonpResponse({ ok: true, mentors: getAdminMentors() }, callback);
+  }
+
+  if (action === "site_content" || type === "site_content") {
+    const page = request && request.parameter ? request.parameter.page || "" : "";
+    return jsonpResponse({ ok: true, content: getSiteContent(page) }, callback);
   }
 
   if (action === "test") {
@@ -266,31 +305,108 @@ function setAdminSetting(key, value) {
   sheet.appendRow([key, value]);
 }
 
-function getAdminEvents() {
+function getAdminEventSheet() {
   const sheet = getOrCreateAdminSheet(ADMIN_EVENTS_SHEET);
   if (sheet.getLastRow() < 1) {
-    sheet.getRange(1, 1, 1, 8).setValues([["ID", "Title", "Date", "Start Time", "End Time", "Location", "Category", "Visibility"]]);
+    sheet.getRange(1, 1, 1, EVENT_HEADERS.length).setValues([EVENT_HEADERS]);
+  } else if (sheet.getRange(1, EVENT_HEADERS.length).getValue() !== EVENT_HEADERS[EVENT_HEADERS.length - 1]) {
+    sheet.getRange(1, EVENT_HEADERS.length).setValue(EVENT_HEADERS[EVENT_HEADERS.length - 1]);
   }
+  return sheet;
+}
+
+function getAdminEvents() {
+  const sheet = getAdminEventSheet();
   if (sheet.getLastRow() < 2) return [];
 
-  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 8).getValues()
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, EVENT_HEADERS.length).getValues()
     .filter((row) => row[0] || row[1])
     .map((row) => ({
       id: String(row[0] || ""),
       title: String(row[1] || ""),
       date: row[2] instanceof Date ? Utilities.formatDate(row[2], Session.getScriptTimeZone(), "yyyy-MM-dd") : String(row[2] || ""),
-      startTime: String(row[3] || ""),
-      endTime: String(row[4] || ""),
+      startTime: formatSheetTime(row[3]),
+      endTime: formatSheetTime(row[4]),
       location: String(row[5] || ""),
       category: String(row[6] || "Team Meeting"),
-      visibility: String(row[7] || "Public")
+      visibility: String(row[7] || "Public"),
+      calendarEventId: String(row[8] || "")
     }));
 }
 
-function getUpcomingPublicEvents() {
-  const events = getAdminEvents().filter((event) => event.visibility !== "Team Only");
-  const knownEvents = new Set(events.map((event) => publicEventKey(event)));
+function formatSheetTime(value) {
+  if (value instanceof Date) {
+    return Utilities.formatDate(value, Session.getScriptTimeZone(), "HH:mm");
+  }
+  if (typeof value === "number" && value >= 0 && value < 1) {
+    const minutes = Math.round(value * 24 * 60);
+    return `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  }
+  return String(value || "");
+}
+
+function getManageableEvents() {
+  const adminEvents = getAdminEvents();
   const calendarEvents = getUpcomingCalendarEvents();
+  const usedCalendarIds = new Set();
+  const eventKeys = new Set();
+
+  const events = adminEvents.map((adminEvent) => {
+    const calendarEvent = calendarEvents.find((event) =>
+      (adminEvent.calendarEventId && event.calendarEventId === adminEvent.calendarEventId)
+      || (!adminEvent.calendarEventId && publicEventKey(event) === publicEventKey(adminEvent))
+    );
+    if (!calendarEvent) {
+      eventKeys.add(publicEventKey(adminEvent));
+      return { ...adminEvent, source: "admin" };
+    }
+
+    usedCalendarIds.add(calendarEvent.calendarEventId);
+    eventKeys.add(publicEventKey(calendarEvent));
+    return {
+      ...calendarEvent,
+      ...adminEvent,
+      title: calendarEvent.title,
+      date: calendarEvent.date,
+      startTime: calendarEvent.startTime,
+      endTime: calendarEvent.endTime,
+      location: calendarEvent.location,
+      calendarEventId: calendarEvent.calendarEventId,
+      source: "admin"
+    };
+  });
+
+  calendarEvents.forEach((event) => {
+    if (usedCalendarIds.has(event.calendarEventId) || eventKeys.has(publicEventKey(event))) return;
+    eventKeys.add(publicEventKey(event));
+    events.push({ ...event, id: `calendar-${event.calendarEventId}`, source: "calendar" });
+  });
+
+  return events.sort((first, second) =>
+    `${first.date} ${first.startTime || ""}`.localeCompare(`${second.date} ${second.startTime || ""}`)
+  );
+}
+
+function getUpcomingPublicEvents() {
+  const calendarEvents = getUpcomingCalendarEvents();
+  const calendarById = new Map(calendarEvents.map((event) => [event.calendarEventId, event]));
+  const events = [];
+  const knownEvents = new Set();
+
+  getAdminEvents().forEach((adminEvent) => {
+    if (adminEvent.visibility === "Team Only") return;
+    const calendarEvent = calendarById.get(adminEvent.calendarEventId)
+      || calendarEvents.find((event) => publicEventKey(event) === publicEventKey(adminEvent));
+    if (adminEvent.calendarEventId && !calendarEvent) return;
+
+    const event = calendarEvent
+      ? { ...adminEvent, ...calendarEvent, id: adminEvent.id, category: adminEvent.category, visibility: adminEvent.visibility }
+      : adminEvent;
+    const key = publicEventKey(event);
+    if (knownEvents.has(key)) return;
+    knownEvents.add(key);
+    events.push(event);
+  });
 
   calendarEvents.forEach((event) => {
     const key = publicEventKey(event);
@@ -304,7 +420,6 @@ function getUpcomingPublicEvents() {
 
 function getUpcomingCalendarEvents() {
   const calendar = getTeamCalendar();
-
   const startDate = new Date();
   const endDate = new Date(9999, 11, 31, 23, 59, 59);
   const pageSize = 250;
@@ -317,8 +432,10 @@ function getUpcomingCalendarEvents() {
       if (event.getVisibility() === CalendarApp.Visibility.PRIVATE) return;
 
       const allDay = event.isAllDayEvent();
+      const calendarEventId = String(event.getId());
       events.push({
-        id: `calendar-${event.getId()}`,
+        id: `calendar-${calendarEventId}`,
+        calendarEventId: calendarEventId,
         title: event.getTitle(),
         date: Utilities.formatDate(event.getStartTime(), calendar.getTimeZone(), "yyyy-MM-dd"),
         startTime: allDay ? "" : Utilities.formatDate(event.getStartTime(), calendar.getTimeZone(), "HH:mm"),
@@ -335,6 +452,44 @@ function getUpcomingCalendarEvents() {
   }
 
   return events;
+}
+
+function createOrUpdateCalendarEvent(payload, calendarEventId) {
+  const calendar = getTeamCalendar();
+  const allDay = !(payload.startTime && payload.endTime);
+  if (!payload.title || !payload.date) throw new Error("Event title and date are required");
+  if (Boolean(payload.startTime) !== Boolean(payload.endTime)) {
+    throw new Error("Enter both event times, or leave both blank for an all-day event");
+  }
+
+  const eventDate = Utilities.parseDate(payload.date, calendar.getTimeZone(), "yyyy-MM-dd");
+  const existingEvent = calendarEventId ? calendar.getEventById(calendarEventId) : null;
+  let event = existingEvent;
+
+  if (allDay) {
+    if (event) {
+      event.setAllDayDate(eventDate);
+      event.setTitle(payload.title);
+      event.setLocation(payload.location || "");
+    } else {
+      event = calendar.createAllDayEvent(payload.title, eventDate, { location: payload.location || "" });
+    }
+  } else {
+    const start = Utilities.parseDate(`${payload.date} ${payload.startTime}`, calendar.getTimeZone(), "yyyy-MM-dd HH:mm");
+    const end = Utilities.parseDate(`${payload.date} ${payload.endTime}`, calendar.getTimeZone(), "yyyy-MM-dd HH:mm");
+    if (end <= start) throw new Error("The event end time must be after its start time");
+
+    if (event) {
+      event.setTime(start, end);
+      event.setTitle(payload.title);
+      event.setLocation(payload.location || "");
+    } else {
+      event = calendar.createEvent(payload.title, start, end, { location: payload.location || "" });
+    }
+  }
+
+  event.setVisibility(payload.visibility === "Team Only" ? CalendarApp.Visibility.PRIVATE : CalendarApp.Visibility.PUBLIC);
+  return event;
 }
 
 function getTeamCalendar() {
@@ -369,6 +524,78 @@ function getAdminResources() {
     }));
 }
 
+function getAdminAnnouncements() {
+  const sheet = getOrCreateAdminSheet(ADMIN_ANNOUNCEMENTS_SHEET);
+  ensureSheetHeaders(sheet, ANNOUNCEMENT_HEADERS);
+  if (sheet.getLastRow() < 2) return [];
+
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, ANNOUNCEMENT_HEADERS.length).getValues()
+    .filter((row) => row[0] || row[1])
+    .map((row) => ({
+      id: String(row[0] || ""),
+      title: String(row[1] || ""),
+      message: String(row[2] || ""),
+      startDate: formatSheetDate(row[3]),
+      endDate: formatSheetDate(row[4])
+    }));
+}
+
+function getPublicAnnouncements() {
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+  return getAdminAnnouncements().filter((announcement) =>
+    (!announcement.startDate || announcement.startDate <= today)
+    && (!announcement.endDate || announcement.endDate >= today)
+  );
+}
+
+function getAdminMentors() {
+  const sheet = getOrCreateAdminSheet(ADMIN_MENTORS_SHEET);
+  if (sheet.getLastRow() < 1) {
+    sheet.getRange(1, 1, 1, MENTOR_HEADERS.length).setValues([MENTOR_HEADERS]);
+    sheet.getRange(2, 1, DEFAULT_MENTORS.length, MENTOR_HEADERS.length).setValues(DEFAULT_MENTORS);
+  }
+  if (sheet.getLastRow() < 2) return [];
+
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, MENTOR_HEADERS.length).getValues()
+    .filter((row) => row[0] || row[1])
+    .map((row) => ({
+      id: String(row[0] || ""),
+      name: String(row[1] || ""),
+      role: String(row[2] || ""),
+      img: String(row[3] || ""),
+      description: String(row[4] || ""),
+      sortOrder: Number(row[5]) || 0
+    }))
+    .sort((first, second) => first.sortOrder - second.sortOrder || first.name.localeCompare(second.name));
+}
+
+function getSiteContent(page) {
+  const sheet = getOrCreateAdminSheet(ADMIN_CONTENT_SHEET);
+  ensureSheetHeaders(sheet, CONTENT_HEADERS);
+  if (sheet.getLastRow() < 2) return [];
+
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, CONTENT_HEADERS.length).getValues()
+    .filter((row) => row[0] && row[1] && (!page || String(row[0]) === page))
+    .map((row) => ({
+      page: String(row[0]),
+      key: String(row[1]),
+      value: String(row[2] || "")
+    }));
+}
+
+function ensureSheetHeaders(sheet, headers) {
+  if (sheet.getLastRow() < 1) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  }
+}
+
+function formatSheetDate(value) {
+  if (value instanceof Date) {
+    return Utilities.formatDate(value, Session.getScriptTimeZone(), "yyyy-MM-dd");
+  }
+  return String(value || "");
+}
+
 function handleAdminPost(action, payload) {
   if (action === "update_scout_password") {
     setAdminSetting("scout_password", payload.scout_password || "31742");
@@ -381,16 +608,42 @@ function handleAdminPost(action, payload) {
   }
 
   if (action === "add_event") {
-    const sheet = getOrCreateAdminSheet(ADMIN_EVENTS_SHEET);
-    if (sheet.getLastRow() < 1) sheet.getRange(1, 1, 1, 8).setValues([["ID", "Title", "Date", "Start Time", "End Time", "Location", "Category", "Visibility"]]);
-    sheet.appendRow([payload.id || `event-${Date.now()}`, payload.title || "", payload.date || "", payload.startTime || "", payload.endTime || "", payload.location || "", payload.category || "Team Meeting", payload.visibility || "Public"]);
-    return jsonResponse({ ok: true, events: getAdminEvents() });
+    const sheet = getAdminEventSheet();
+    const id = payload.id || `event-${Date.now()}`;
+    const calendarEvent = createOrUpdateCalendarEvent(payload, "");
+    sheet.appendRow(eventRowValues(id, payload, calendarEvent.getId()));
+    return jsonResponse({ ok: true, events: getManageableEvents() });
+  }
+
+  if (action === "update_event") {
+    const sheet = getAdminEventSheet();
+    const rowNumber = findRowNumberById(sheet, payload.id);
+    const row = rowNumber ? sheet.getRange(rowNumber, 1, 1, EVENT_HEADERS.length).getValues()[0] : null;
+    const calendarEventId = String((row && row[8]) || payload.calendarEventId || String(payload.id || "").replace(/^calendar-/, ""));
+    const calendarEvent = createOrUpdateCalendarEvent(payload, calendarEventId);
+    const id = row ? String(row[0]) : `event-${Date.now()}`;
+    const values = eventRowValues(id, payload, calendarEvent.getId());
+
+    if (rowNumber) {
+      sheet.getRange(rowNumber, 1, 1, EVENT_HEADERS.length).setValues([values]);
+    } else {
+      sheet.appendRow(values);
+    }
+
+    return jsonResponse({ ok: true, events: getManageableEvents() });
   }
 
   if (action === "delete_event") {
-    const sheet = getOrCreateAdminSheet(ADMIN_EVENTS_SHEET);
-    deleteRowById(sheet, payload.id);
-    return jsonResponse({ ok: true, events: getAdminEvents() });
+    const sheet = getAdminEventSheet();
+    const rowNumber = findRowNumberById(sheet, payload.id);
+    const row = rowNumber ? sheet.getRange(rowNumber, 1, 1, EVENT_HEADERS.length).getValues()[0] : null;
+    const calendarEventId = String((row && row[8]) || payload.calendarEventId || String(payload.id || "").replace(/^calendar-/, ""));
+    if (calendarEventId) {
+      const calendarEvent = getTeamCalendar().getEventById(calendarEventId);
+      if (calendarEvent) calendarEvent.deleteEvent();
+    }
+    if (rowNumber) sheet.deleteRow(rowNumber);
+    return jsonResponse({ ok: true, events: getManageableEvents() });
   }
 
   if (action === "add_resource") {
@@ -406,18 +659,103 @@ function handleAdminPost(action, payload) {
     return jsonResponse({ ok: true, resources: getAdminResources() });
   }
 
+  if (action === "add_announcement" || action === "update_announcement") {
+    const sheet = getOrCreateAdminSheet(ADMIN_ANNOUNCEMENTS_SHEET);
+    ensureSheetHeaders(sheet, ANNOUNCEMENT_HEADERS);
+    if (payload.startDate && payload.endDate && payload.endDate < payload.startDate) {
+      throw new Error("Announcement end date must be on or after its start date");
+    }
+    const id = payload.id || `announcement-${Date.now()}`;
+    const values = [id, payload.title || "", payload.message || "", payload.startDate || "", payload.endDate || ""];
+    const rowNumber = action === "update_announcement" ? findRowNumberById(sheet, id) : 0;
+    if (action === "update_announcement" && !rowNumber) throw new Error("Announcement not found");
+    if (rowNumber) sheet.getRange(rowNumber, 1, 1, values.length).setValues([values]);
+    else sheet.appendRow(values);
+    return jsonResponse({ ok: true, announcements: getAdminAnnouncements() });
+  }
+
+  if (action === "delete_announcement") {
+    deleteRowById(getOrCreateAdminSheet(ADMIN_ANNOUNCEMENTS_SHEET), payload.id);
+    return jsonResponse({ ok: true, announcements: getAdminAnnouncements() });
+  }
+
+  if (action === "add_mentor" || action === "update_mentor") {
+    const sheet = getOrCreateAdminSheet(ADMIN_MENTORS_SHEET);
+    ensureSheetHeaders(sheet, MENTOR_HEADERS);
+    const id = payload.id || `mentor-${Date.now()}`;
+    const values = [
+      id,
+      payload.name || "",
+      payload.role || "",
+      payload.img || "",
+      payload.description || "",
+      Number(payload.sortOrder) || sheet.getLastRow() * 10
+    ];
+    const rowNumber = action === "update_mentor" ? findRowNumberById(sheet, id) : 0;
+    if (action === "update_mentor" && !rowNumber) throw new Error("Mentor not found");
+    if (rowNumber) sheet.getRange(rowNumber, 1, 1, values.length).setValues([values]);
+    else sheet.appendRow(values);
+    return jsonResponse({ ok: true, mentors: getAdminMentors() });
+  }
+
+  if (action === "delete_mentor") {
+    deleteRowById(getOrCreateAdminSheet(ADMIN_MENTORS_SHEET), payload.id);
+    return jsonResponse({ ok: true, mentors: getAdminMentors() });
+  }
+
+  if (action === "save_site_content") {
+    saveSiteContent(payload);
+    return jsonResponse({ ok: true, content: getSiteContent(payload.page) });
+  }
+
   return jsonResponse({ ok: false, error: "Unknown action" });
 }
 
-function deleteRowById(sheet, id) {
-  if (!id || sheet.getLastRow() < 2) return;
+function eventRowValues(id, payload, calendarEventId) {
+  return [
+    id,
+    payload.title || "",
+    payload.date || "",
+    payload.startTime || "",
+    payload.endTime || "",
+    payload.location || "",
+    payload.category || "Team Meeting",
+    payload.visibility || "Public",
+    calendarEventId || ""
+  ];
+}
+
+function findRowNumberById(sheet, id) {
+  if (!id || sheet.getLastRow() < 2) return 0;
   const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
   for (let index = 0; index < values.length; index += 1) {
-    if (String(values[index][0]) === String(id)) {
-      sheet.deleteRow(index + 2);
-      return;
-    }
+    if (String(values[index][0]) === String(id)) return index + 2;
   }
+  return 0;
+}
+
+function saveSiteContent(payload) {
+  const validPages = ["home", "about", "biobuzz", "resources", "contact"];
+  if (!validPages.includes(String(payload.page || "")) || !Array.isArray(payload.fields)) {
+    throw new Error("Invalid page content");
+  }
+
+  const sheet = getOrCreateAdminSheet(ADMIN_CONTENT_SHEET);
+  ensureSheetHeaders(sheet, CONTENT_HEADERS);
+  payload.fields.forEach((field) => {
+    if (!field.key) throw new Error("Content field key is required");
+    const lastRow = sheet.getLastRow();
+    const rows = lastRow >= 2 ? sheet.getRange(2, 1, lastRow - 1, 2).getValues() : [];
+    const index = rows.findIndex((row) => String(row[0]) === payload.page && String(row[1]) === field.key);
+    const values = [payload.page, field.key, String(field.value || "")];
+    if (index >= 0) sheet.getRange(index + 2, 1, 1, values.length).setValues([values]);
+    else sheet.appendRow(values);
+  });
+}
+
+function deleteRowById(sheet, id) {
+  const rowNumber = findRowNumberById(sheet, id);
+  if (rowNumber) sheet.deleteRow(rowNumber);
 }
 
 function jsonResponse(data) {

@@ -257,13 +257,17 @@
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
     .form-field.full { grid-column: 1 / -1; }
     .textarea-input { min-height: 78px; resize: vertical; }
-    .form-actions { display: flex; justify-content: flex-end; margin-top: .9rem; }
+    .form-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .9rem; }
 
     .event-list,
-    .resource-list { display: grid; gap: .75rem; }
+    .resource-list,
+    .managed-list { display: grid; gap: .75rem; }
+
+    .list-divider { border-top: 1px solid var(--border); }
 
     .event-card,
-    .resource-card {
+    .resource-card,
+    .managed-card {
       display: grid;
       gap: .7rem;
       padding: .9rem;
@@ -290,9 +294,14 @@
     .card-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
 
     .resource-card { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+    .managed-card { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
     .resource-info strong { display: block; }
     .resource-info p { margin: .25rem 0; color: var(--muted); font-size: .82rem; }
     .resource-info a { color: var(--blue); font-size: .82rem; word-break: break-all; }
+    .managed-card strong { display: block; }
+    .managed-card p { margin: .3rem 0 0; color: var(--muted); font-size: .82rem; white-space: pre-wrap; }
+    .content-fields { margin-top: .9rem; }
+    .content-field { display: grid; gap: .4rem; }
 
     .category-software { background: rgba(88,166,255,.14); color: #79c0ff; }
     .category-mechanical { background: rgba(242,206,93,.14); color: #f2ce5d; }
@@ -347,6 +356,8 @@
       .event-card .card-actions { grid-column: 1 / -1; justify-content: flex-start; }
       .resource-card { grid-template-columns: 1fr; }
       .resource-card .card-actions { justify-content: flex-start; }
+      .managed-card { grid-template-columns: 1fr; }
+      .managed-card .card-actions { justify-content: flex-start; }
     }
   </style>
 </head>
@@ -379,7 +390,7 @@
       <div class="dashboard-heading">
         <div>
           <h2>Control Center</h2>
-          <p>Manage team access, events, and resources.</p>
+          <p>Manage team access, calendar events, mentors, announcements, page copy, and resources.</p>
         </div>
       </div>
 
@@ -411,6 +422,47 @@
               </div>
             </div>
           </section>
+
+          <section class="panel">
+            <div class="panel-header"><h3>Mentor Manager</h3></div>
+            <div class="panel-body">
+              <form id="mentorForm">
+                <input id="mentorEditId" type="hidden">
+                <div class="form-grid">
+                  <div class="form-field"><label class="field-label" for="mentorName">Name</label><input id="mentorName" class="text-input" required></div>
+                  <div class="form-field"><label class="field-label" for="mentorRole">Role</label><input id="mentorRole" class="text-input" required></div>
+                  <div class="form-field full"><label class="field-label" for="mentorImage">Photo URL or site path</label><input id="mentorImage" class="text-input" placeholder="assets/mugshots/name.jpg"></div>
+                  <div class="form-field full"><label class="field-label" for="mentorDescription">Bio</label><textarea id="mentorDescription" class="textarea-input"></textarea></div>
+                  <div class="form-field"><label class="field-label" for="mentorSortOrder">Display order</label><input id="mentorSortOrder" class="text-input" type="number" value="10"></div>
+                </div>
+                <div class="form-actions">
+                  <button id="saveMentorButton" class="primary-button" type="submit" style="width:auto">Add Mentor</button>
+                  <button id="cancelMentorEditButton" class="secondary-button" type="button" hidden>Cancel</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel-body list-divider"><div id="mentorList" class="managed-list"><div class="empty-state">Loading mentors...</div></div></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header"><h3>Announcement Manager</h3></div>
+            <div class="panel-body">
+              <form id="announcementForm">
+                <input id="announcementEditId" type="hidden">
+                <div class="form-grid">
+                  <div class="form-field full"><label class="field-label" for="announcementTitle">Title</label><input id="announcementTitle" class="text-input" required></div>
+                  <div class="form-field full"><label class="field-label" for="announcementMessage">Message</label><textarea id="announcementMessage" class="textarea-input" required></textarea></div>
+                  <div class="form-field"><label class="field-label" for="announcementStartDate">Show from (optional)</label><input id="announcementStartDate" class="text-input" type="date"></div>
+                  <div class="form-field"><label class="field-label" for="announcementEndDate">Show until (optional)</label><input id="announcementEndDate" class="text-input" type="date"></div>
+                </div>
+                <div class="form-actions">
+                  <button id="saveAnnouncementButton" class="primary-button" type="submit" style="width:auto">Add Announcement</button>
+                  <button id="cancelAnnouncementEditButton" class="secondary-button" type="button" hidden>Cancel</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel-body list-divider"><div id="announcementList" class="managed-list"><div class="empty-state">Loading announcements...</div></div></div>
+          </section>
         </div>
 
         <div class="right-column">
@@ -418,6 +470,8 @@
             <div class="panel-header"><h3>Event Manager</h3></div>
             <div class="panel-body">
               <form id="eventForm">
+                <input id="eventEditId" type="hidden">
+                <input id="eventCalendarId" type="hidden">
                 <div class="form-grid">
                   <div class="form-field full"><label class="field-label" for="eventTitle">Title</label><input id="eventTitle" class="text-input" type="text" required placeholder="Event title"></div>
                   <div class="form-field"><label class="field-label" for="eventDate">Date</label><input id="eventDate" class="text-input" type="date" required></div>
@@ -427,7 +481,10 @@
                   <div class="form-field"><label class="field-label" for="eventCategory">Category</label><select id="eventCategory" class="select-input"><option>Tournament</option><option>Outreach</option><option>Workshop</option><option>Team Meeting</option></select></div>
                   <div class="form-field"><label class="field-label" for="eventVisibility">Visibility</label><select id="eventVisibility" class="select-input"><option>Public</option><option>Team Only</option></select></div>
                 </div>
-                <div class="form-actions"><button id="addEventButton" class="primary-button" type="submit" style="width:auto">Add Event</button></div>
+                <div class="form-actions">
+                  <button id="addEventButton" class="primary-button" type="submit" style="width:auto">Add to Google Calendar</button>
+                  <button id="cancelEventEditButton" class="secondary-button" type="button" hidden>Cancel</button>
+                </div>
               </form>
             </div>
             <div class="panel-body" style="border-top:1px solid var(--border)"><div id="eventList" class="event-list"><div class="empty-state">Loading events...</div></div></div>
@@ -447,6 +504,24 @@
               </form>
             </div>
             <div class="panel-body" style="border-top:1px solid var(--border)"><div id="resourceList" class="resource-list"><div class="empty-state">Loading resources...</div></div></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header"><h3>Public Page Content</h3></div>
+            <div class="panel-body">
+              <label class="field-label" for="contentPageSelect">Page to edit</label>
+              <select id="contentPageSelect" class="select-input">
+                <option value="home">Home</option>
+                <option value="about">About</option>
+                <option value="biobuzz">Bio Buzz</option>
+                <option value="resources">Resources</option>
+                <option value="contact">Contact</option>
+              </select>
+              <form id="contentForm">
+                <div id="contentFields" class="managed-list content-fields"><div class="empty-state">Loading page content...</div></div>
+                <div class="form-actions"><button id="saveContentButton" class="primary-button" type="submit" style="width:auto">Save Page Content</button></div>
+              </form>
+            </div>
           </section>
         </div>
       </div>
@@ -474,7 +549,10 @@
       const defaults = {
         settings: { scout_password: "31742", scout_locked: false },
         events: [],
-        resources: []
+        resources: [],
+        announcements: [],
+        mentors: [],
+        site_content: []
       };
       const saved = localStorage.getItem(`${MOCK_PREFIX}${type}`);
       if (saved) {
@@ -501,7 +579,17 @@
       url.searchParams.set("admin_token", sessionStorage.getItem(ADMIN_TOKEN_KEY) || "");
       const response = await fetch(url.toString(), { cache: "no-store" });
       if (!response.ok) throw new Error("Request failed");
-      return response.json();
+      const result = await response.json();
+      if (result.ok === false) throw new Error(result.error || "Request failed");
+      const key = {
+        settings: "settings",
+        events: "events",
+        resources: "resources",
+        announcements: "announcements",
+        mentors: "mentors",
+        site_content: "content"
+      }[type];
+      return key ? result[key] : result;
     }
 
     async function apiPost(action, payload = {}) {
@@ -535,6 +623,12 @@
           return { ok: true };
         }
 
+        if (action === "update_event") {
+          const events = mockGet("events").map((event) => event.id === payload.id ? payload : event);
+          mockSet("events", events);
+          return { ok: true };
+        }
+
         if (action === "add_resource") {
           const resources = mockGet("resources");
           resources.push({ id: `resource-${Date.now()}`, ...payload });
@@ -545,6 +639,37 @@
         if (action === "delete_resource") {
           const resources = mockGet("resources").filter((resource) => resource.id !== payload.id);
           mockSet("resources", resources);
+          return { ok: true };
+        }
+
+        if (action === "add_announcement" || action === "update_announcement") {
+          const announcements = mockGet("announcements").filter((item) => item.id !== payload.id);
+          announcements.push({ ...payload, id: payload.id || `announcement-${Date.now()}` });
+          mockSet("announcements", announcements);
+          return { ok: true };
+        }
+
+        if (action === "delete_announcement") {
+          mockSet("announcements", mockGet("announcements").filter((item) => item.id !== payload.id));
+          return { ok: true };
+        }
+
+        if (action === "add_mentor" || action === "update_mentor") {
+          const mentors = mockGet("mentors").filter((item) => item.id !== payload.id);
+          mentors.push({ ...payload, id: payload.id || `mentor-${Date.now()}` });
+          mockSet("mentors", mentors);
+          return { ok: true };
+        }
+
+        if (action === "delete_mentor") {
+          mockSet("mentors", mockGet("mentors").filter((item) => item.id !== payload.id));
+          return { ok: true };
+        }
+
+        if (action === "save_site_content") {
+          const content = mockGet("site_content").filter((item) => item.page !== payload.page);
+          content.push(...payload.fields.map((field) => ({ page: payload.page, ...field })));
+          mockSet("site_content", content);
           return { ok: true };
         }
 
@@ -561,7 +686,9 @@
         })
       });
       if (!response.ok) throw new Error("Request failed");
-      return response.json();
+      const result = await response.json();
+      if (result.ok === false) throw new Error(result.error || "Request failed");
+      return result;
     }
 
     async function sha256(text) {
@@ -597,14 +724,22 @@
 
     async function loadDashboard() {
       try {
-        const [settings, events, resources] = await Promise.all([
-          apiGet("settings"), apiGet("events"), apiGet("resources")
+        const [settings, events, resources, announcements, mentors, content] = await Promise.all([
+          apiGet("settings"),
+          apiGet("events"),
+          apiGet("resources"),
+          apiGet("announcements"),
+          apiGet("mentors"),
+          apiGet("site_content")
         ]);
         renderSettings(settings);
         renderEvents(events);
         renderResources(resources);
+        renderAnnouncements(announcements);
+        renderMentors(mentors);
+        await renderPageContent(content);
       } catch (error) {
-        showToast("Error loading dashboard data", "error");
+        showToast(error.message || "Error loading dashboard data", "error");
       }
     }
 
@@ -628,7 +763,7 @@
 
     function renderEvents(events) {
       const list = document.getElementById("eventList");
-      const sorted = [...events].sort((a, b) => `${a.date} ${a.startTime || ""}`.localeCompare(`${b.date} ${b.startTime || ""}`));
+      const sorted = [...(events || [])].sort((a, b) => `${a.date} ${a.startTime || ""}`.localeCompare(`${b.date} ${b.startTime || ""}`));
 
       if (!sorted.length) {
         list.innerHTML = '<div class="empty-state">No events scheduled.</div>';
@@ -647,54 +782,56 @@
             <div class="event-date"><strong>${escapeHtml(day)}</strong><span>${escapeHtml(month)}</span></div>
             <div class="event-info">
               <strong>${escapeHtml(event.title)}</strong>
-              <p>${escapeHtml(time)}${end} · ${escapeHtml(event.category)} · ${escapeHtml(event.visibility)}${event.location ? ` · ${escapeHtml(event.location)}` : ""}</p>
+              <p>${escapeHtml(time)}${end} · ${escapeHtml(event.category || "Google Calendar")} · ${escapeHtml(event.visibility || "Public")}${event.location ? ` · ${escapeHtml(event.location)}` : ""}</p>
             </div>
             <div class="card-actions">
-              <button class="secondary-button" type="button" data-calendar-id="${escapeHtml(event.id)}">Add to Google Calendar</button>
+              <button class="secondary-button" type="button" data-edit-event="${escapeHtml(event.id)}">Edit</button>
               <button class="danger-button" type="button" data-delete-event="${escapeHtml(event.id)}">Delete</button>
             </div>
           </article>`;
       }).join("");
 
-      list.querySelectorAll("[data-calendar-id]").forEach((button) => {
+      list.querySelectorAll("[data-edit-event]").forEach((button) => {
         button.addEventListener("click", () => {
-          const event = sorted.find((item) => item.id === button.dataset.calendarId);
-          if (event) openGoogleCalendar(event);
+          const event = sorted.find((item) => item.id === button.dataset.editEvent);
+          if (event) beginEditEvent(event);
         });
       });
 
       list.querySelectorAll("[data-delete-event]").forEach((button) => {
-        button.addEventListener("click", () => deleteEvent(button.dataset.deleteEvent));
+        button.addEventListener("click", () => {
+          const event = sorted.find((item) => item.id === button.dataset.deleteEvent);
+          if (event) deleteEvent(event);
+        });
       });
     }
 
-    function openGoogleCalendar(event) {
-      const params = new URLSearchParams({
-        action: "TEMPLATE",
-        text: event.title,
-        dates: calendarDates(event),
-        details: `${event.category || ""}${event.location ? `\nLocation: ${event.location}` : ""}`,
-        location: event.location || ""
-      });
-      window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, "_blank", "noopener,noreferrer");
+    function beginEditEvent(event) {
+      document.getElementById("eventEditId").value = event.id;
+      document.getElementById("eventCalendarId").value = event.calendarEventId || "";
+      document.getElementById("eventTitle").value = event.title || "";
+      document.getElementById("eventDate").value = event.date || "";
+      document.getElementById("eventStart").value = event.startTime || "";
+      document.getElementById("eventEnd").value = event.endTime || "";
+      document.getElementById("eventLocation").value = event.location || "";
+      document.getElementById("eventCategory").value = ["Tournament", "Outreach", "Workshop", "Team Meeting"].includes(event.category) ? event.category : "Team Meeting";
+      document.getElementById("eventVisibility").value = event.visibility === "Team Only" ? "Team Only" : "Public";
+      document.getElementById("addEventButton").textContent = "Save Event";
+      document.getElementById("cancelEventEditButton").hidden = false;
+      document.getElementById("eventForm").scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    function calendarDates(event) {
-      const dateCompact = event.date.replace(/-/g, "");
-      if (!event.startTime || !event.endTime) {
-        const nextDate = new Date(`${event.date}T12:00:00`);
-        nextDate.setDate(nextDate.getDate() + 1);
-        const nextCompact = nextDate.toISOString().slice(0, 10).replace(/-/g, "");
-        return `${dateCompact}/${nextCompact}`;
-      }
-      const start = `${dateCompact}T${event.startTime.replace(/:/g, "")}00`;
-      const end = `${dateCompact}T${event.endTime.replace(/:/g, "")}00`;
-      return `${start}/${end}`;
+    function resetEventForm() {
+      document.getElementById("eventForm").reset();
+      document.getElementById("eventEditId").value = "";
+      document.getElementById("eventCalendarId").value = "";
+      document.getElementById("addEventButton").textContent = "Add to Google Calendar";
+      document.getElementById("cancelEventEditButton").hidden = true;
     }
 
     function renderResources(resources) {
       const list = document.getElementById("resourceList");
-      if (!resources.length) {
+      if (!resources || !resources.length) {
         list.innerHTML = '<div class="empty-state">No resources added yet.</div>';
         return;
       }
@@ -718,14 +855,189 @@
       });
     }
 
-    async function deleteEvent(id) {
-      if (!confirm("Delete this event?")) return;
+    function renderAnnouncements(announcements) {
+      const list = document.getElementById("announcementList");
+      const sorted = [...(announcements || [])].sort((first, second) =>
+        `${first.startDate || ""} ${first.title}`.localeCompare(`${second.startDate || ""} ${second.title}`)
+      );
+      if (!sorted.length) {
+        list.innerHTML = '<div class="empty-state">No announcements added yet.</div>';
+        return;
+      }
+
+      list.innerHTML = sorted.map((announcement) => `
+        <article class="managed-card">
+          <div>
+            <strong>${escapeHtml(announcement.title)}</strong>
+            <p>${escapeHtml(announcement.message)}</p>
+            <p>${announcement.startDate ? `From ${escapeHtml(announcement.startDate)}` : "Starts immediately"}${announcement.endDate ? ` · Until ${escapeHtml(announcement.endDate)}` : ""}</p>
+          </div>
+          <div class="card-actions">
+            <button class="secondary-button" type="button" data-edit-announcement="${escapeHtml(announcement.id)}">Edit</button>
+            <button class="danger-button" type="button" data-delete-announcement="${escapeHtml(announcement.id)}">Delete</button>
+          </div>
+        </article>`).join("");
+
+      list.querySelectorAll("[data-edit-announcement]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const announcement = sorted.find((item) => item.id === button.dataset.editAnnouncement);
+          if (announcement) beginEditAnnouncement(announcement);
+        });
+      });
+      list.querySelectorAll("[data-delete-announcement]").forEach((button) => {
+        button.addEventListener("click", () => deleteAnnouncement(button.dataset.deleteAnnouncement));
+      });
+    }
+
+    function beginEditAnnouncement(announcement) {
+      document.getElementById("announcementEditId").value = announcement.id;
+      document.getElementById("announcementTitle").value = announcement.title || "";
+      document.getElementById("announcementMessage").value = announcement.message || "";
+      document.getElementById("announcementStartDate").value = announcement.startDate || "";
+      document.getElementById("announcementEndDate").value = announcement.endDate || "";
+      document.getElementById("saveAnnouncementButton").textContent = "Save Announcement";
+      document.getElementById("cancelAnnouncementEditButton").hidden = false;
+      document.getElementById("announcementForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function resetAnnouncementForm() {
+      document.getElementById("announcementForm").reset();
+      document.getElementById("announcementEditId").value = "";
+      document.getElementById("saveAnnouncementButton").textContent = "Add Announcement";
+      document.getElementById("cancelAnnouncementEditButton").hidden = true;
+    }
+
+    function renderMentors(mentors) {
+      const list = document.getElementById("mentorList");
+      const sorted = [...(mentors || [])].sort((first, second) => first.sortOrder - second.sortOrder || first.name.localeCompare(second.name));
+      if (!sorted.length) {
+        list.innerHTML = '<div class="empty-state">No mentors listed.</div>';
+        return;
+      }
+
+      list.innerHTML = sorted.map((mentor) => `
+        <article class="managed-card">
+          <div>
+            <strong>${escapeHtml(mentor.name)}</strong>
+            <p>${escapeHtml(mentor.role)}</p>
+            ${mentor.description ? `<p>${escapeHtml(mentor.description)}</p>` : ""}
+            ${mentor.img ? `<p>${escapeHtml(mentor.img)}</p>` : ""}
+          </div>
+          <div class="card-actions">
+            <button class="secondary-button" type="button" data-edit-mentor="${escapeHtml(mentor.id)}">Edit</button>
+            <button class="danger-button" type="button" data-delete-mentor="${escapeHtml(mentor.id)}">Delete</button>
+          </div>
+        </article>`).join("");
+
+      list.querySelectorAll("[data-edit-mentor]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const mentor = sorted.find((item) => item.id === button.dataset.editMentor);
+          if (mentor) beginEditMentor(mentor);
+        });
+      });
+      list.querySelectorAll("[data-delete-mentor]").forEach((button) => {
+        button.addEventListener("click", () => deleteMentor(button.dataset.deleteMentor));
+      });
+    }
+
+    function beginEditMentor(mentor) {
+      document.getElementById("mentorEditId").value = mentor.id;
+      document.getElementById("mentorName").value = mentor.name || "";
+      document.getElementById("mentorRole").value = mentor.role || "";
+      document.getElementById("mentorImage").value = mentor.img || "";
+      document.getElementById("mentorDescription").value = mentor.description || "";
+      document.getElementById("mentorSortOrder").value = mentor.sortOrder || 10;
+      document.getElementById("saveMentorButton").textContent = "Save Mentor";
+      document.getElementById("cancelMentorEditButton").hidden = false;
+      document.getElementById("mentorForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function resetMentorForm() {
+      document.getElementById("mentorForm").reset();
+      document.getElementById("mentorEditId").value = "";
+      document.getElementById("mentorSortOrder").value = 10;
+      document.getElementById("saveMentorButton").textContent = "Add Mentor";
+      document.getElementById("cancelMentorEditButton").hidden = true;
+    }
+
+    const CONTENT_PAGE_PATHS = {
+      home: "../pages/home.html",
+      about: "../pages/about.html",
+      biobuzz: "../pages/bio-buzz.html",
+      resources: "../pages/resources.html",
+      contact: "../pages/contact.html"
+    };
+    let currentSiteContent = [];
+
+    async function renderPageContent(content) {
+      currentSiteContent = content || [];
+      await renderContentFields();
+    }
+
+    async function renderContentFields() {
+      const page = document.getElementById("contentPageSelect").value;
+      const fieldsContainer = document.getElementById("contentFields");
+      const response = await fetch(CONTENT_PAGE_PATHS[page], { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load the selected page template");
+      const template = new DOMParser().parseFromString(await response.text(), "text/html");
+      const overrides = new Map(currentSiteContent
+        .filter((item) => item.page === page)
+        .map((item) => [item.key, item.value]));
+      const fields = [...template.querySelectorAll("[data-content-key]")];
+      fieldsContainer.replaceChildren();
+
+      if (!fields.length) {
+        fieldsContainer.innerHTML = '<div class="empty-state">No editable copy is configured for this page.</div>';
+        return;
+      }
+
+      fields.forEach((element) => {
+        const key = element.dataset.contentKey;
+        const wrapper = document.createElement("div");
+        const label = document.createElement("label");
+        const input = document.createElement("textarea");
+        wrapper.className = "content-field";
+        label.className = "field-label";
+        label.textContent = element.dataset.contentLabel || key;
+        input.className = "textarea-input";
+        input.dataset.contentKey = key;
+        input.value = overrides.has(key) ? overrides.get(key) : element.textContent.trim();
+        input.rows = 3;
+        wrapper.append(label, input);
+        fieldsContainer.appendChild(wrapper);
+      });
+    }
+
+    async function deleteEvent(event) {
+      if (!confirm(`Delete "${event.title}" from Google Calendar and the website?`)) return;
       try {
-        await apiPost("delete_event", { id });
-        showToast("Event deleted", "success");
+        await apiPost("delete_event", { id: event.id, calendarEventId: event.calendarEventId });
+        showToast("Event deleted from Google Calendar", "success");
         renderEvents(await apiGet("events"));
       } catch (error) {
-        showToast("Error saving", "error");
+        showToast(error.message || "Error saving", "error");
+      }
+    }
+
+    async function deleteAnnouncement(id) {
+      if (!confirm("Delete this announcement?")) return;
+      try {
+        await apiPost("delete_announcement", { id });
+        renderAnnouncements(await apiGet("announcements"));
+        showToast("Announcement deleted", "success");
+      } catch (error) {
+        showToast(error.message || "Error saving", "error");
+      }
+    }
+
+    async function deleteMentor(id) {
+      if (!confirm("Remove this mentor from the public team page?")) return;
+      try {
+        await apiPost("delete_mentor", { id });
+        renderMentors(await apiGet("mentors"));
+        showToast("Mentor removed", "success");
+      } catch (error) {
+        showToast(error.message || "Error saving", "error");
       }
     }
 
@@ -736,7 +1048,7 @@
         showToast("Resource deleted", "success");
         renderResources(await apiGet("resources"));
       } catch (error) {
-        showToast("Error saving", "error");
+        showToast(error.message || "Error saving", "error");
       }
     }
 
@@ -800,16 +1112,18 @@
         showToast("Saved to Google Sheets", "success");
       } catch (error) {
         event.currentTarget.checked = !locked;
-        showToast("Error saving", "error");
+        showToast(error.message || "Error saving", "error");
       }
     });
 
     document.getElementById("eventForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = document.getElementById("addEventButton");
+      const editId = document.getElementById("eventEditId").value;
       setButtonLoading(button, true);
       const payload = {
-        id: `event-${Date.now()}`,
+        id: editId || `event-${Date.now()}`,
+        calendarEventId: document.getElementById("eventCalendarId").value,
         title: document.getElementById("eventTitle").value.trim(),
         date: document.getElementById("eventDate").value,
         startTime: document.getElementById("eventStart").value,
@@ -819,12 +1133,93 @@
         visibility: document.getElementById("eventVisibility").value
       };
       try {
-        await apiPost("add_event", payload);
-        event.target.reset();
+        await apiPost(editId ? "update_event" : "add_event", payload);
+        resetEventForm();
         renderEvents(await apiGet("events"));
-        showToast("Saved to Google Sheets", "success");
+        showToast("Saved to Google Calendar and the website", "success");
       } catch (error) {
-        showToast("Error saving", "error");
+        showToast(error.message || "Error saving event", "error");
+      } finally {
+        setButtonLoading(button, false);
+        if (!document.getElementById("eventEditId").value) button.textContent = "Add to Google Calendar";
+      }
+    });
+
+    document.getElementById("cancelEventEditButton").addEventListener("click", resetEventForm);
+
+    document.getElementById("announcementForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("saveAnnouncementButton");
+      const editId = document.getElementById("announcementEditId").value;
+      const payload = {
+        id: editId || `announcement-${Date.now()}`,
+        title: document.getElementById("announcementTitle").value.trim(),
+        message: document.getElementById("announcementMessage").value.trim(),
+        startDate: document.getElementById("announcementStartDate").value,
+        endDate: document.getElementById("announcementEndDate").value
+      };
+      setButtonLoading(button, true);
+      try {
+        await apiPost(editId ? "update_announcement" : "add_announcement", payload);
+        resetAnnouncementForm();
+        renderAnnouncements(await apiGet("announcements"));
+        showToast("Announcement saved", "success");
+      } catch (error) {
+        showToast(error.message || "Could not save announcement", "error");
+      } finally {
+        setButtonLoading(button, false);
+        if (!document.getElementById("announcementEditId").value) button.textContent = "Add Announcement";
+      }
+    });
+
+    document.getElementById("cancelAnnouncementEditButton").addEventListener("click", resetAnnouncementForm);
+
+    document.getElementById("mentorForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("saveMentorButton");
+      const editId = document.getElementById("mentorEditId").value;
+      const payload = {
+        id: editId || `mentor-${Date.now()}`,
+        name: document.getElementById("mentorName").value.trim(),
+        role: document.getElementById("mentorRole").value.trim(),
+        img: document.getElementById("mentorImage").value.trim(),
+        description: document.getElementById("mentorDescription").value.trim(),
+        sortOrder: Number(document.getElementById("mentorSortOrder").value) || 10
+      };
+      setButtonLoading(button, true);
+      try {
+        await apiPost(editId ? "update_mentor" : "add_mentor", payload);
+        resetMentorForm();
+        renderMentors(await apiGet("mentors"));
+        showToast("Mentor saved", "success");
+      } catch (error) {
+        showToast(error.message || "Could not save mentor", "error");
+      } finally {
+        setButtonLoading(button, false);
+        if (!document.getElementById("mentorEditId").value) button.textContent = "Add Mentor";
+      }
+    });
+
+    document.getElementById("cancelMentorEditButton").addEventListener("click", resetMentorForm);
+
+    document.getElementById("contentPageSelect").addEventListener("change", () => {
+      renderContentFields().catch((error) => showToast(error.message || "Could not load page content", "error"));
+    });
+
+    document.getElementById("contentForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("saveContentButton");
+      setButtonLoading(button, true);
+      const fields = [...document.querySelectorAll("#contentFields [data-content-key]")].map((input) => ({
+        key: input.dataset.contentKey,
+        value: input.value
+      }));
+      try {
+        await apiPost("save_site_content", { page: document.getElementById("contentPageSelect").value, fields });
+        await renderPageContent(await apiGet("site_content"));
+        showToast("Page content saved", "success");
+      } catch (error) {
+        showToast(error.message || "Could not save page content", "error");
       } finally {
         setButtonLoading(button, false);
       }

@@ -21,7 +21,7 @@ const MENTORS = [
     { name: "Jhon Odle", role: "Mechanical Mentor", img: "assets/mugshots/Jhon-Odle.png", description: "Jhon Odle assists the mechanical team with fabrication, assembly, and robot design, helping students develop their skills." },
 ];
 
-function buildMentorCards() {
+function buildMentorCards(mentors = MENTORS) {
     const grid = document.getElementById("mentor-grid");
 
     if (!grid) {
@@ -62,7 +62,12 @@ function buildMentorCards() {
         });
     }
 
-    for (const mentor of MENTORS) {
+    if (!mentors.length) {
+        grid.innerHTML = '<p class="page-copy">Mentor profiles are not currently available.</p>';
+        return;
+    }
+
+    for (const mentor of mentors) {
         const card = document.createElement("div");
         card.className = "team-card";
 
@@ -123,6 +128,19 @@ function buildMentorCards() {
     }
 }
 
+async function renderManagedMentors() {
+    try {
+        const response = await fetch(`${ADMIN_WEB_APP_URL}?action=mentors&_=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load mentor profiles");
+        const result = await response.json();
+        if (!result || !Array.isArray(result.mentors)) throw new Error("Invalid mentor response");
+        buildMentorCards(result.mentors);
+    } catch (error) {
+        console.warn("Could not load managed mentors:", error);
+        buildMentorCards(MENTORS);
+    }
+}
+
 function parseEventDate(value) {
     return new Date(`${value}T00:00:00`);
 }
@@ -169,6 +187,64 @@ async function fetchManagedResources() {
     }
 
     return [];
+}
+
+async function renderManagedAnnouncements() {
+    const container = document.getElementById("home-announcements");
+    if (!container) return;
+
+    try {
+        const response = await fetch(`${ADMIN_WEB_APP_URL}?action=public_announcements&_=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load announcements");
+        const result = await response.json();
+        if (!result || !Array.isArray(result.announcements)) throw new Error("Invalid announcement response");
+
+        container.replaceChildren();
+        if (!result.announcements.length) {
+            container.hidden = true;
+            return;
+        }
+
+        result.announcements.forEach((announcement) => {
+            const card = document.createElement("article");
+            const title = document.createElement("h2");
+            const message = document.createElement("p");
+            card.className = "announcement-card";
+            title.textContent = announcement.title;
+            message.textContent = announcement.message;
+            card.append(title, message);
+            container.appendChild(card);
+        });
+        container.hidden = false;
+    } catch (error) {
+        console.warn("Could not load announcements:", error);
+        container.hidden = true;
+    }
+}
+
+async function renderManagedPageContent(pageName) {
+    const page = document.getElementById(`page-${pageName}`);
+    if (!page) return;
+
+    try {
+        const url = new URL(ADMIN_WEB_APP_URL);
+        url.searchParams.set("action", "site_content");
+        url.searchParams.set("page", pageName);
+        url.searchParams.set("_", Date.now().toString());
+        const response = await fetch(url.toString(), { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load page content");
+        const result = await response.json();
+        if (!result || !Array.isArray(result.content)) throw new Error("Invalid page content response");
+
+        const content = new Map(result.content.map((item) => [item.key, item.value]));
+        page.querySelectorAll("[data-content-key]").forEach((element) => {
+            if (content.has(element.dataset.contentKey)) {
+                element.textContent = content.get(element.dataset.contentKey);
+            }
+        });
+    } catch (error) {
+        console.warn(`Could not load managed content for ${pageName}:`, error);
+    }
 }
 
 async function renderManagedResources() {
@@ -276,7 +352,7 @@ async function loadFragment(pageName, fragmentPath) {
         return;
     }
 
-    const response = await fetch(fragmentPath);
+    const response = await fetch(fragmentPath, { cache: "no-store" });
 
     if (!response.ok) {
         throw new Error(`Failed to load ${fragmentPath}`);
@@ -325,8 +401,22 @@ function showPage(pageName) {
         renderUpcomingEvents();
     }
 
+    if (pageName === "home") {
+        renderManagedAnnouncements();
+        renderManagedPageContent(pageName);
+    }
+
+    if (["about", "biobuzz", "contact"].includes(pageName)) {
+        renderManagedPageContent(pageName);
+    }
+
+    if (pageName === "team") {
+        renderManagedMentors();
+    }
+
     if (pageName === "resources") {
         renderManagedResources();
+        renderManagedPageContent(pageName);
     }
 
 
@@ -408,9 +498,6 @@ async function init() {
             console.error(`Failed to load fragment "${pageName}" from "${fragmentPath}"`, result.reason);
         }
     });
-
-    buildMentorCards();
-    await renderUpcomingEvents();
 
     if (window.initScoutingApp) {
         window.initScoutingApp();

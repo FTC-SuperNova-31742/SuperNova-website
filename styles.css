@@ -177,6 +177,34 @@ h2.section-title {
 	margin-bottom: 3rem;
 }
 
+.home-announcements {
+	display: grid;
+	gap: 1rem;
+	max-width: 800px;
+	margin: -1.5rem 0 2.5rem;
+}
+
+.announcement-card {
+	padding: 1.25rem 1.5rem;
+	border: 2px solid var(--accent-color);
+	border-radius: 12px;
+	background: var(--bg-highlight);
+}
+
+.announcement-card h2 {
+	margin: 0 0 .45rem;
+	color: var(--accent-color);
+	font-family: var(--font-mono);
+	font-size: 1.05rem;
+}
+
+.announcement-card p {
+	margin: 0;
+	color: var(--text-main);
+	line-height: 1.55;
+	white-space: pre-wrap;
+}
+
 .season-media {
 	max-width: 700px;
 	margin-top: 2.5rem;
