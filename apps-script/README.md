@@ -30,6 +30,7 @@ The scouting data tab is `Pit Scouting Data`. The admin spreadsheet contains `Se
 After deployment:
 
 - `Pit Scouting Data` is updated automatically.
+- The public website reads managed events and resources from the Admin Web App URL. If that deployment URL changes, update `ADMIN_WEB_APP_URL` in `script.js`.
 - Photos are uploaded to a Google Drive folder named `SuperNOVA 31742 Pit Scouting Photos`.
 - The `Photo URL` column contains a link to each uploaded photo.
 - The website checks the sheet on navigation and every 30 seconds.

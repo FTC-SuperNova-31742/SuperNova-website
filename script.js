@@ -9,6 +9,7 @@ const PAGE_FRAGMENTS = {
 };
 
 const UPCOMING_EVENTS_URL = "data/upcoming-events.json";
+const ADMIN_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0ujMLzlZq0tRJN0hRSnT0tcE0xTnfVMwM8q46z24Y3pTRtQ-mxWkVSxgthkyUKTB3aw/exec";
 
 const MENTORS = [
     { name: "Tej Shah", role: "Head Coach", img: "assets/mugshots/Tej-Shah.jpg", description: "Tej Shah manages the entire team through logistics, meeting planning, and team guidance, while also guiding the software department." },
@@ -138,10 +139,8 @@ function formatEventDate(value) {
 }
 
 async function fetchManagedEvents() {
-    const scriptUrl = "https://script.google.com/macros/s/AKfycbwPwLv43syfL-OBctFDyrLYNOhj-1dl4Ob96-Qshesj1nDWNmMOgat98Uu1Zjlwf3DmxA/exec";
-
     try {
-        const response = await fetch(`${scriptUrl}?action=events&_=${Date.now()}`, { cache: "no-store" });
+        const response = await fetch(`${ADMIN_WEB_APP_URL}?action=events&_=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) throw new Error("Could not read managed events");
         const result = await response.json();
         if (result && Array.isArray(result.events)) return result.events;
@@ -160,10 +159,8 @@ async function fetchManagedEvents() {
 }
 
 async function fetchManagedResources() {
-    const scriptUrl = "https://script.google.com/macros/s/AKfycbwPwLv43syfL-OBctFDyrLYNOhj-1dl4Ob96-Qshesj1nDWNmMOgat98Uu1Zjlwf3DmxA/exec";
-
     try {
-        const response = await fetch(`${scriptUrl}?action=resources&_=${Date.now()}`, { cache: "no-store" });
+        const response = await fetch(`${ADMIN_WEB_APP_URL}?action=resources&_=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) throw new Error("Could not read managed resources");
         const result = await response.json();
         if (result && Array.isArray(result.resources)) return result.resources;
@@ -217,14 +214,16 @@ async function renderUpcomingEvents() {
 
     try {
         const events = await fetchManagedEvents();
-        const now = new Date();
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
 
         const upcomingEvents = events
+            .filter((event) => event.visibility !== "Team Only")
             .map((event) => ({
                 ...event,
                 startDate: parseEventDate(event.date),
             }))
-            .filter((event) => event.startDate >= now)
+            .filter((event) => event.startDate >= today)
             .sort((first, second) => first.startDate - second.startDate);
 
         if (!upcomingEvents.length) {
