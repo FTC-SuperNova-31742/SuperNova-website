@@ -5,6 +5,7 @@ const ADMIN_SPREADSHEET_ID = "1ns9RLojmf8AaNKSYVvqHISWrg9uHx3tzrH2rEga8kwM";
 const ADMIN_SETTINGS_SHEET = "Settings";
 const ADMIN_EVENTS_SHEET = "Events";
 const ADMIN_RESOURCES_SHEET = "Resources";
+const TEAM_CALENDAR_ID = "bvmsftc@gmail.com";
 const ADMIN_PASSWORD = "supernova";
 
 const HEADERS = [
@@ -99,6 +100,10 @@ function doGet(request) {
 
   if (action === "events" || type === "events") {
     return jsonpResponse({ ok: true, events: getAdminEvents() }, callback);
+  }
+
+  if (action === "public_events") {
+    return jsonpResponse({ ok: true, events: getUpcomingPublicEvents() }, callback);
   }
 
   if (action === "resources" || type === "resources") {
@@ -280,6 +285,70 @@ function getAdminEvents() {
       category: String(row[6] || "Team Meeting"),
       visibility: String(row[7] || "Public")
     }));
+}
+
+function getUpcomingPublicEvents() {
+  const events = getAdminEvents().filter((event) => event.visibility !== "Team Only");
+  const knownEvents = new Set(events.map((event) => publicEventKey(event)));
+  const calendarEvents = getUpcomingCalendarEvents();
+
+  calendarEvents.forEach((event) => {
+    const key = publicEventKey(event);
+    if (knownEvents.has(key)) return;
+    knownEvents.add(key);
+    events.push(event);
+  });
+
+  return events;
+}
+
+function getUpcomingCalendarEvents() {
+  const calendar = getTeamCalendar();
+
+  const startDate = new Date();
+  const endDate = new Date(9999, 11, 31, 23, 59, 59);
+  const pageSize = 250;
+  const events = [];
+  let offset = 0;
+
+  while (true) {
+    const page = calendar.getEvents(startDate, endDate, { start: offset, max: pageSize });
+    page.forEach((event) => {
+      if (event.getVisibility() === CalendarApp.Visibility.PRIVATE) return;
+
+      const allDay = event.isAllDayEvent();
+      events.push({
+        id: `calendar-${event.getId()}`,
+        title: event.getTitle(),
+        date: Utilities.formatDate(event.getStartTime(), calendar.getTimeZone(), "yyyy-MM-dd"),
+        startTime: allDay ? "" : Utilities.formatDate(event.getStartTime(), calendar.getTimeZone(), "HH:mm"),
+        endTime: allDay ? "" : Utilities.formatDate(event.getEndTime(), calendar.getTimeZone(), "HH:mm"),
+        location: event.getLocation(),
+        category: "Google Calendar",
+        visibility: "Public",
+        allDay: allDay
+      });
+    });
+
+    if (page.length < pageSize) break;
+    offset += page.length;
+  }
+
+  return events;
+}
+
+function getTeamCalendar() {
+  const calendar = CalendarApp.getCalendarById(TEAM_CALENDAR_ID);
+  if (!calendar) {
+    throw new Error(`Could not access team calendar ${TEAM_CALENDAR_ID}`);
+  }
+  return calendar;
+}
+
+function publicEventKey(event) {
+  return [event.date, event.title, event.location]
+    .map((value) => String(value || "").trim().toLowerCase())
+    .join("|");
 }
 
 function getAdminResources() {

@@ -140,7 +140,7 @@ function formatEventDate(value) {
 
 async function fetchManagedEvents() {
     try {
-        const response = await fetch(`${ADMIN_WEB_APP_URL}?action=events&_=${Date.now()}`, { cache: "no-store" });
+        const response = await fetch(`${ADMIN_WEB_APP_URL}?action=public_events&_=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) throw new Error("Could not read managed events");
         const result = await response.json();
         if (result && Array.isArray(result.events)) return result.events;
