@@ -9,7 +9,7 @@ const PAGE_FRAGMENTS = {
 };
 
 const UPCOMING_EVENTS_URL = "data/upcoming-events.json";
-const ADMIN_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0ujMLzlZq0tRJN0hRSnT0tcE0xTnfVMwM8q46z24Y3pTRtQ-mxWkVSxgthkyUKTB3aw/exec";
+const ADMIN_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzK2UbQb6dhKJZa5NR-RstlESIKMdzR2SgtbEy-2ueLvVH74Ak9sigMNeWxrQ7eJ8v2bg/exec";
 
 const MENTORS = [
     { name: "Tej Shah", role: "Head Coach", img: "assets/mugshots/Tej-Shah.jpg", description: "Tej Shah manages the entire team through logistics, meeting planning, and team guidance, while also guiding the software department." },

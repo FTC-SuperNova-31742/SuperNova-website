@@ -225,7 +225,7 @@
 
       async function loadScoutSettings() {
         try {
-          const scriptUrl = "https://script.google.com/macros/s/AKfycbw0ujMLzlZq0tRJN0hRSnT0tcE0xTnfVMwM8q46z24Y3pTRtQ-mxWkVSxgthkyUKTB3aw/exec";
+          const scriptUrl = "https://script.google.com/macros/s/AKfycbzK2UbQb6dhKJZa5NR-RstlESIKMdzR2SgtbEy-2ueLvVH74Ak9sigMNeWxrQ7eJ8v2bg/exec";
           const response = await fetch(`${scriptUrl}?action=settings&_=${Date.now()}`, { cache: "no-store" });
           if (!response.ok) throw new Error("Could not load scouting settings");
           const result = await response.json();

@@ -6,7 +6,7 @@ Verified Web App URL:
 
 Admin Web App:
 
-`https://script.google.com/macros/s/AKfycbw0ujMLzlZq0tRJN0hRSnT0tcE0xTnfVMwM8q46z24Y3pTRtQ-mxWkVSxgthkyUKTB3aw/exec`
+`https://script.google.com/macros/s/AKfycbzK2UbQb6dhKJZa5NR-RstlESIKMdzR2SgtbEy-2ueLvVH74Ak9sigMNeWxrQ7eJ8v2bg/exec`
 
 Scouting Web App:
 
@@ -30,7 +30,7 @@ The scouting data tab is `Pit Scouting Data`. The admin spreadsheet contains `Se
 After deployment:
 
 - `Pit Scouting Data` is updated automatically.
-- The public website reads managed events and resources from the Admin Web App URL. If that deployment URL changes, update `ADMIN_WEB_APP_URL` in `script.js`.
+- The public website and admin dashboard must use the same Admin Web App URL. If that deployment URL changes, update `ADMIN_WEB_APP_URL` in `script.js` and `SCRIPT_URL` in `admin/index.html`.
 - The upcoming events list combines public admin-managed events with non-private events from the team calendar (`bvmsftc@gmail.com`).
 - Admin event edits create, update, and delete matching events in the team Google Calendar.
 - Announcements, mentor profiles, and editable page copy are stored in the admin spreadsheet and read by the public website.
@@ -39,4 +39,6 @@ After deployment:
 - The website checks the sheet on navigation and every 30 seconds.
 - Existing entries remain available locally if the Web App is temporarily unreachable.
 
-Redeploy the Apps Script after changing `Code.gs`. Run `getTeamCalendar` from the Apps Script editor once to authorize Calendar access, then use **Manage deployments > Edit > New version**. Publish the website repository changes as well.
+Redeploy the Apps Script after changing `Code.gs`. Run `getTeamCalendar` from the Apps Script editor once to authorize Calendar access, then use **Deploy > Manage deployments > Edit > Version > New version > Deploy**. Editing the script without deploying a new version does not update the live `/exec` URL. If you create a different deployment instead, update both website URL constants above.
+
+To confirm the correct version is live, open the Admin Web App URL with `?action=public_events`. It should return JSON containing an `events` array; a response containing only the generic `service` field means the URL is still serving an older script version. The admin dashboard also checks its API version and reports when the script needs redeployment. Publish the website repository changes as well.

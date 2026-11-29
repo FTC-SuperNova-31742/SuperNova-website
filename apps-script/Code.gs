@@ -10,6 +10,7 @@ const ADMIN_MENTORS_SHEET = "Mentors";
 const ADMIN_CONTENT_SHEET = "Page Content";
 const TEAM_CALENDAR_ID = "bvmsftc@gmail.com";
 const ADMIN_PASSWORD = "supernova";
+const ADMIN_API_VERSION = "2026-11-29.1";
 
 const EVENT_HEADERS = ["ID", "Title", "Date", "Start Time", "End Time", "Location", "Category", "Visibility", "Calendar Event ID"];
 const ANNOUNCEMENT_HEADERS = ["ID", "Title", "Message", "Start Date", "End Date"];
@@ -117,11 +118,12 @@ function doGet(request) {
   }
 
   if (action === "settings" || type === "settings") {
-    return jsonpResponse({ ok: true, settings: getAdminSettings() }, callback);
+    const data = { ok: true, settings: getAdminSettings() };
+    return type ? adminJsonpResponse(data, callback) : jsonpResponse(data, callback);
   }
 
   if (action === "events" || type === "events") {
-    return jsonpResponse({ ok: true, events: getManageableEvents() }, callback);
+    return adminJsonpResponse({ ok: true, events: getManageableEvents() }, callback);
   }
 
   if (action === "public_events") {
@@ -129,11 +131,12 @@ function doGet(request) {
   }
 
   if (action === "resources" || type === "resources") {
-    return jsonpResponse({ ok: true, resources: getAdminResources() }, callback);
+    const data = { ok: true, resources: getAdminResources() };
+    return type ? adminJsonpResponse(data, callback) : jsonpResponse(data, callback);
   }
 
   if (action === "announcements" || type === "announcements") {
-    return jsonpResponse({ ok: true, announcements: getAdminAnnouncements() }, callback);
+    return adminJsonpResponse({ ok: true, announcements: getAdminAnnouncements() }, callback);
   }
 
   if (action === "public_announcements") {
@@ -141,12 +144,14 @@ function doGet(request) {
   }
 
   if (action === "mentors" || type === "mentors") {
-    return jsonpResponse({ ok: true, mentors: getAdminMentors() }, callback);
+    const data = { ok: true, mentors: getAdminMentors() };
+    return type ? adminJsonpResponse(data, callback) : jsonpResponse(data, callback);
   }
 
   if (action === "site_content" || type === "site_content") {
     const page = request && request.parameter ? request.parameter.page || "" : "";
-    return jsonpResponse({ ok: true, content: getSiteContent(page) }, callback);
+    const data = { ok: true, content: getSiteContent(page) };
+    return type ? adminJsonpResponse(data, callback) : jsonpResponse(data, callback);
   }
 
   if (action === "test") {
@@ -259,6 +264,14 @@ function jsonpResponse(data, callback) {
       .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
   return jsonResponse(data);
+}
+
+function adminJsonResponse(data) {
+  return jsonResponse({ ...data, adminApiVersion: ADMIN_API_VERSION });
+}
+
+function adminJsonpResponse(data, callback) {
+  return jsonpResponse({ ...data, adminApiVersion: ADMIN_API_VERSION }, callback);
 }
 
 function getOrCreateAdminSheet(name) {
@@ -599,12 +612,12 @@ function formatSheetDate(value) {
 function handleAdminPost(action, payload) {
   if (action === "update_scout_password") {
     setAdminSetting("scout_password", payload.scout_password || "31742");
-    return jsonResponse({ ok: true, settings: getAdminSettings() });
+    return adminJsonResponse({ ok: true, settings: getAdminSettings() });
   }
 
   if (action === "update_scout_lock") {
     setAdminSetting("scout_locked", payload.scout_locked ? "TRUE" : "FALSE");
-    return jsonResponse({ ok: true, settings: getAdminSettings() });
+    return adminJsonResponse({ ok: true, settings: getAdminSettings() });
   }
 
   if (action === "add_event") {
@@ -612,7 +625,7 @@ function handleAdminPost(action, payload) {
     const id = payload.id || `event-${Date.now()}`;
     const calendarEvent = createOrUpdateCalendarEvent(payload, "");
     sheet.appendRow(eventRowValues(id, payload, calendarEvent.getId()));
-    return jsonResponse({ ok: true, events: getManageableEvents() });
+    return adminJsonResponse({ ok: true, events: getManageableEvents() });
   }
 
   if (action === "update_event") {
@@ -630,7 +643,7 @@ function handleAdminPost(action, payload) {
       sheet.appendRow(values);
     }
 
-    return jsonResponse({ ok: true, events: getManageableEvents() });
+    return adminJsonResponse({ ok: true, events: getManageableEvents() });
   }
 
   if (action === "delete_event") {
@@ -643,20 +656,20 @@ function handleAdminPost(action, payload) {
       if (calendarEvent) calendarEvent.deleteEvent();
     }
     if (rowNumber) sheet.deleteRow(rowNumber);
-    return jsonResponse({ ok: true, events: getManageableEvents() });
+    return adminJsonResponse({ ok: true, events: getManageableEvents() });
   }
 
   if (action === "add_resource") {
     const sheet = getOrCreateAdminSheet(ADMIN_RESOURCES_SHEET);
     if (sheet.getLastRow() < 1) sheet.getRange(1, 1, 1, 5).setValues([["ID", "Title", "URL", "Category", "Description"]]);
     sheet.appendRow([payload.id || `resource-${Date.now()}`, payload.title || "", payload.url || "", payload.category || "Software", payload.description || ""]);
-    return jsonResponse({ ok: true, resources: getAdminResources() });
+    return adminJsonResponse({ ok: true, resources: getAdminResources() });
   }
 
   if (action === "delete_resource") {
     const sheet = getOrCreateAdminSheet(ADMIN_RESOURCES_SHEET);
     deleteRowById(sheet, payload.id);
-    return jsonResponse({ ok: true, resources: getAdminResources() });
+    return adminJsonResponse({ ok: true, resources: getAdminResources() });
   }
 
   if (action === "add_announcement" || action === "update_announcement") {
@@ -671,12 +684,12 @@ function handleAdminPost(action, payload) {
     if (action === "update_announcement" && !rowNumber) throw new Error("Announcement not found");
     if (rowNumber) sheet.getRange(rowNumber, 1, 1, values.length).setValues([values]);
     else sheet.appendRow(values);
-    return jsonResponse({ ok: true, announcements: getAdminAnnouncements() });
+    return adminJsonResponse({ ok: true, announcements: getAdminAnnouncements() });
   }
 
   if (action === "delete_announcement") {
     deleteRowById(getOrCreateAdminSheet(ADMIN_ANNOUNCEMENTS_SHEET), payload.id);
-    return jsonResponse({ ok: true, announcements: getAdminAnnouncements() });
+    return adminJsonResponse({ ok: true, announcements: getAdminAnnouncements() });
   }
 
   if (action === "add_mentor" || action === "update_mentor") {
@@ -695,20 +708,20 @@ function handleAdminPost(action, payload) {
     if (action === "update_mentor" && !rowNumber) throw new Error("Mentor not found");
     if (rowNumber) sheet.getRange(rowNumber, 1, 1, values.length).setValues([values]);
     else sheet.appendRow(values);
-    return jsonResponse({ ok: true, mentors: getAdminMentors() });
+    return adminJsonResponse({ ok: true, mentors: getAdminMentors() });
   }
 
   if (action === "delete_mentor") {
     deleteRowById(getOrCreateAdminSheet(ADMIN_MENTORS_SHEET), payload.id);
-    return jsonResponse({ ok: true, mentors: getAdminMentors() });
+    return adminJsonResponse({ ok: true, mentors: getAdminMentors() });
   }
 
   if (action === "save_site_content") {
     saveSiteContent(payload);
-    return jsonResponse({ ok: true, content: getSiteContent(payload.page) });
+    return adminJsonResponse({ ok: true, content: getSiteContent(payload.page) });
   }
 
-  return jsonResponse({ ok: false, error: "Unknown action" });
+  return adminJsonResponse({ ok: false, error: "Unknown action" });
 }
 
 function eventRowValues(id, payload, calendarEventId) {

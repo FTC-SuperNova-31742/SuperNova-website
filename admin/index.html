@@ -531,8 +531,9 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0ujMLzlZq0tRJN0hRSnT0tcE0xTnfVMwM8q46z24Y3pTRtQ-mxWkVSxgthkyUKTB3aw/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzK2UbQb6dhKJZa5NR-RstlESIKMdzR2SgtbEy-2ueLvVH74Ak9sigMNeWxrQ7eJ8v2bg/exec";
     const ADMIN_PASSWORD_HASH = "e498423d689178b7ee79bf9e9f61308b9bc47ce78a16f8fc517e5793ae74d116";
+    const ADMIN_API_VERSION = "2026-11-29.1";
 
     const ADMIN_SESSION_KEY = "supernova_admin_authenticated";
     const ADMIN_TOKEN_KEY = "admin_token";
@@ -581,6 +582,9 @@
       if (!response.ok) throw new Error("Request failed");
       const result = await response.json();
       if (result.ok === false) throw new Error(result.error || "Request failed");
+      if (result.adminApiVersion !== ADMIN_API_VERSION) {
+        throw new Error("The Apps Script deployment is outdated. Deploy the latest Code.gs as a new version.");
+      }
       const key = {
         settings: "settings",
         events: "events",
@@ -589,6 +593,9 @@
         mentors: "mentors",
         site_content: "content"
       }[type];
+      if (key && !Object.prototype.hasOwnProperty.call(result, key)) {
+        throw new Error("Unexpected response from the Apps Script deployment.");
+      }
       return key ? result[key] : result;
     }
 
@@ -687,7 +694,15 @@
       });
       if (!response.ok) throw new Error("Request failed");
       const result = await response.json();
-      if (result.ok === false) throw new Error(result.error || "Request failed");
+      if (result.ok === false) {
+        if (result.error === "Unknown action") {
+          throw new Error("The Apps Script deployment is outdated. Deploy the latest Code.gs as a new version.");
+        }
+        throw new Error(result.error || "Request failed");
+      }
+      if (result.adminApiVersion !== ADMIN_API_VERSION) {
+        throw new Error("The Apps Script deployment is outdated. Deploy the latest Code.gs as a new version.");
+      }
       return result;
     }
 
