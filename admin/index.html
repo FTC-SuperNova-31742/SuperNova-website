@@ -10,17 +10,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-2: #1d232c;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --gold: #f2ce5d;
-      --purple: #7c5cbf;
-      --green: #3fb950;
-      --red: #f85149;
-      --blue: #58a6ff;
+      --bg: #0a0d13;
+      --surface: #111620;
+      --surface-2: #171d28;
+      --border: rgba(194, 205, 222, .13);
+      --text: #f0f2f5;
+      --muted: #9aa5b5;
+      --gold: #d9bd73;
+      --purple: #9b87d1;
+      --green: #78c596;
+      --red: #e88782;
+      --blue: #8ab8e8;
+      --accent: #4381f5;
+      --accent-hover: #5a91ff;
+      --accent-soft: rgba(67, 129, 245, .16);
+      --paper: #f4f1e8;
+      --paper-line: #ddd8cb;
+      --paper-ink: #242c36;
+      --paper-muted: #727a82;
       --font-mono: "Space Mono", monospace;
       --font-body: "DM Sans", sans-serif;
     }
@@ -29,10 +36,14 @@
 
     body {
       margin: 0;
-      min-width: 320px;
-      background: var(--bg);
+      min-width: 0;
+      background:
+        radial-gradient(ellipse at 10% -8%, rgba(124, 92, 191, .14), transparent 34rem),
+        radial-gradient(ellipse at 92% 10%, rgba(217, 189, 115, .045), transparent 28rem),
+        var(--bg);
       color: var(--text);
       font-family: var(--font-body);
+      line-height: 1.5;
     }
 
     button, input, select, textarea { font: inherit; }
@@ -53,9 +64,9 @@
       width: min(410px, 100%);
       padding: 2rem;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 12px;
       background: var(--surface);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, .38);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .42);
     }
 
     .login-brand {
@@ -66,7 +77,7 @@
     }
 
     .login-brand img { width: 58px; height: auto; }
-    .login-brand strong { display: block; font-family: var(--font-mono); }
+    .login-brand strong { display: block; font-size: 1rem; letter-spacing: -.02em; }
     .login-brand span { color: var(--muted); font-size: .85rem; }
 
     .login-card h1 { margin: 0 0 .4rem; font-size: 1.45rem; }
@@ -84,18 +95,20 @@
     .textarea-input {
       width: 100%;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg);
+      border-radius: 7px;
+      background: rgba(7, 10, 16, .58);
       color: var(--text);
-      padding: .72rem .8rem;
+      padding: .68rem .8rem;
       outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
     }
 
     .text-input:focus,
     .select-input:focus,
     .textarea-input:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(242, 206, 93, .12);
+      border-color: var(--accent);
+      background: rgba(7, 10, 16, .82);
+      box-shadow: 0 0 0 3px rgba(67, 129, 245, .16);
     }
 
     .login-error {
@@ -109,21 +122,91 @@
     .secondary-button,
     .danger-button {
       min-height: 42px;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 1px solid transparent;
       padding: .65rem .95rem;
       font-weight: 700;
+      transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
     }
 
-    .primary-button { width: 100%; background: var(--gold); color: #090b10; }
-    .primary-button:hover { background: #ffe58a; }
+    .primary-button { width: 100%; background: var(--accent); color: #fff; }
+    .primary-button:hover { background: var(--accent-hover); transform: translateY(-1px); }
     .secondary-button { background: var(--surface-2); border-color: var(--border); color: var(--text); }
-    .secondary-button:hover { border-color: var(--muted); }
-    .danger-button { background: transparent; border-color: rgba(248,81,73,.55); color: #ff7b72; }
+    .secondary-button:hover { border-color: rgba(67, 129, 245, .52); background: #1d2430; }
+    .danger-button { background: transparent; border-color: rgba(232,135,130,.42); color: #f09a94; }
+    .danger-button:hover { background: rgba(232,135,130,.1); border-color: var(--red); }
 
     button:disabled { cursor: wait; opacity: .65; }
+    button:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
 
-    .dashboard { min-height: 100vh; }
+    .dashboard { display: flex; min-height: 100vh; }
+
+    .admin-sidebar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      width: 232px;
+      height: 100vh;
+      flex: 0 0 232px;
+      flex-direction: column;
+      padding: 1.25rem 1rem 1rem;
+      border-right: 1px solid var(--border);
+      background: rgba(13, 17, 26, .96);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .25rem .55rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .sidebar-brand img { width: 38px; height: auto; }
+    .sidebar-brand strong { display: block; font-size: .9rem; letter-spacing: -.02em; }
+    .sidebar-brand span { display: block; margin-top: .08rem; color: var(--muted); font-size: .68rem; letter-spacing: .04em; }
+
+    .sidebar-nav { display: flex; flex: 1; flex-direction: column; gap: .3rem; padding-top: 1.1rem; }
+    .sidebar-section-label {
+      margin: 1.05rem .7rem .4rem;
+      color: #707b8b;
+      font-family: var(--font-mono);
+      font-size: .61rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-link {
+      position: relative;
+      display: flex;
+      min-height: 42px;
+      align-items: center;
+      gap: .7rem;
+      padding: .6rem .7rem;
+      border-radius: 7px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+    }
+
+    .sidebar-link svg { width: 18px; height: 18px; flex: 0 0 18px; }
+    .sidebar-link:hover { background: rgba(255,255,255,.045); color: var(--text); }
+    .sidebar-link:focus-visible, .overview-card:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+    .sidebar-link.active {
+      background: linear-gradient(110deg, #4381f5, #3473e7);
+      box-shadow: 0 6px 18px rgba(67,129,245,.22);
+      color: #fff;
+    }
+    .sidebar-link.active svg { color: #fff; }
+    .sidebar-footer { padding: 1rem .7rem .2rem; border-top: 1px solid var(--border); }
+    .sidebar-footer span { color: var(--muted); font-size: .7rem; }
+
+    .dashboard-content { min-width: 0; flex: 1; }
 
     .topbar {
       position: sticky;
@@ -134,23 +217,22 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 0 1.5rem;
+      padding: 0 clamp(1rem, 3vw, 2rem);
       border-bottom: 1px solid var(--border);
-      background: rgba(13,17,23,.96);
+      background: rgba(10, 13, 19, .88);
       backdrop-filter: blur(12px);
     }
 
-    .brand-row { display: flex; align-items: center; gap: .7rem; }
-    .brand-row img { width: 38px; height: auto; }
-    .brand-row strong { font-family: var(--font-mono); font-size: .95rem; }
-    .brand-row span { display: block; color: var(--muted); font-size: .72rem; }
+    .topbar-context { display: flex; align-items: center; gap: .55rem; color: var(--muted); font-size: .78rem; }
+    .topbar-context-label { color: #c6cfdd; font-weight: 600; }
+    .topbar-context-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px rgba(67,129,245,.6); }
 
-    .lock-button { min-height: 38px; padding: .5rem .75rem; }
+    .lock-button { min-height: 38px; padding: .48rem .8rem; }
 
     .dashboard-main {
-      width: min(1180px, 100%);
+      width: min(1380px, 100%);
       margin: 0 auto;
-      padding: 1.5rem;
+      padding: clamp(1.25rem, 3.2vw, 2.5rem);
     }
 
     .dashboard-heading {
@@ -158,32 +240,81 @@
       align-items: end;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .dashboard-eyebrow {
+      margin: 0 0 .35rem;
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: .66rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
     }
 
     .dashboard-heading h2 {
       margin: 0;
-      font-family: var(--font-mono);
-      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -.045em;
+      line-height: 1.15;
     }
 
-    .dashboard-heading p { margin: .25rem 0 0; color: var(--muted); }
+    .dashboard-heading p { max-width: 720px; margin: .45rem 0 0; color: var(--muted); font-size: .9rem; }
 
     .dashboard-grid {
       display: grid;
-      grid-template-columns: minmax(260px, .72fr) minmax(0, 1.28fr);
-      gap: 1rem;
+      grid-template-columns: minmax(280px, .76fr) minmax(0, 1.24fr);
+      gap: 1.25rem;
       align-items: start;
     }
 
+    .dashboard-grid.single-view { grid-template-columns: minmax(0, 1fr); }
+    .dashboard-grid.single-view .left-column,
+    .dashboard-grid.single-view .right-column { display: contents; }
+
     .left-column,
-    .right-column { display: grid; gap: 1rem; }
+    .right-column { display: grid; gap: 1.25rem; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .85rem;
+      max-width: 900px;
+    }
+
+    .overview-card {
+      display: flex;
+      min-height: 82px;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: linear-gradient(120deg, rgba(255,255,255,.035), rgba(17,22,32,.92) 55%);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+
+    .overview-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(67,129,245,.55);
+      background: linear-gradient(120deg, rgba(67,129,245,.12), rgba(17,22,32,.96) 65%);
+    }
+
+    .overview-card-copy { flex: 1; }
+    .overview-card-copy strong { display: block; font-size: .88rem; }
+    .overview-card-copy span { display: block; margin-top: .18rem; color: var(--muted); font-size: .75rem; }
+    .overview-card-arrow { color: #78a5fa; font-size: 1.15rem; }
 
     .panel {
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 11px;
       background: var(--surface);
       overflow: hidden;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, .19);
     }
 
     .panel-header {
@@ -191,12 +322,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1rem 1.1rem;
+      padding: 1rem 1.2rem;
       border-bottom: 1px solid var(--border);
+      background: linear-gradient(110deg, rgba(255,255,255,.035), transparent 72%);
     }
 
-    .panel-header h3 { margin: 0; font-size: 1rem; }
-    .panel-body { padding: 1.1rem; }
+    .panel-header h3 { margin: 0; font-size: .98rem; font-weight: 700; letter-spacing: -.01em; }
+    .panel-body { padding: 1.15rem 1.2rem; }
 
     .status-badge,
     .category-badge {
@@ -205,13 +337,13 @@
       min-height: 24px;
       padding: .2rem .55rem;
       border-radius: 999px;
-      font-size: .68rem;
+      font-size: .64rem;
       font-weight: 800;
-      letter-spacing: .04em;
+      letter-spacing: .07em;
     }
 
-    .status-active { background: rgba(63,185,80,.14); color: #56d364; }
-    .status-locked { background: rgba(248,81,73,.14); color: #ff7b72; }
+    .status-active { background: rgba(120,197,150,.12); color: #8dd4a8; }
+    .status-locked { background: rgba(232,135,130,.12); color: #f09a94; }
 
     .control-row {
       display: flex;
@@ -224,8 +356,8 @@
       margin: 0 0 1rem;
       padding: .75rem;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg);
+      border-radius: 7px;
+      background: rgba(7, 10, 16, .58);
       font-family: var(--font-mono);
       color: var(--gold);
     }
@@ -254,16 +386,144 @@
     .switch input:checked + .switch-track { background: var(--red); }
     .switch input:checked + .switch-track::after { transform: translateX(22px); }
 
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .95rem; }
     .form-field.full { grid-column: 1 / -1; }
-    .textarea-input { min-height: 78px; resize: vertical; }
-    .form-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .9rem; }
+    .field-label { color: #c3cbd7; font-size: .76rem; letter-spacing: .01em; }
+    .text-input, .select-input { min-height: 42px; }
+    .textarea-input { min-height: 88px; resize: vertical; }
+    .form-actions { display: flex; justify-content: flex-end; gap: .55rem; margin-top: 1rem; }
 
     .event-list,
     .resource-list,
     .managed-list { display: grid; gap: .75rem; }
 
     .list-divider { border-top: 1px solid var(--border); }
+
+    .admin-calendar {
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--paper-ink);
+    }
+
+    .calendar-toolbar,
+    .calendar-toolbar-controls,
+    .calendar-agenda-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+
+    .calendar-kicker {
+      margin: 0 0 .1rem;
+      color: var(--paper-muted);
+      font-size: .64rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .calendar-month-title {
+      margin: 0;
+      color: var(--paper-ink);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -.035em;
+    }
+
+    .calendar-toolbar-controls { gap: .35rem; }
+
+    .calendar-nav-button {
+      display: inline-grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid var(--paper-line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--paper-ink);
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .calendar-nav-button:hover { border-color: #9c8b59; background: #fffdf6; }
+    .calendar-today-button { min-height: 34px; padding: .35rem .65rem; font-size: .76rem; }
+
+    .calendar-weekdays,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: .3rem;
+    }
+
+    .calendar-weekdays { margin: .95rem 0 .35rem; }
+
+    .calendar-weekday {
+      color: var(--paper-muted);
+      font-size: .66rem;
+      font-weight: 800;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .calendar-day {
+      display: flex;
+      min-width: 0;
+      min-height: 66px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: .35rem;
+      padding: .45rem;
+      border: 1px solid var(--paper-line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--paper-ink);
+      text-align: left;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+
+    .calendar-day:hover { border-color: #ad9c68; background: #fffdf7; }
+    .calendar-day.outside-month { background: #eeece5; color: #92999e; }
+    .calendar-day.selected { border-color: #a88a3f; background: #fff8df; box-shadow: inset 0 0 0 1px #a88a3f; }
+    .calendar-day.today .calendar-day-number { color: #715694; font-weight: 900; }
+    .calendar-day-number { font-size: .78rem; font-weight: 700; line-height: 1; }
+
+    .calendar-day-markers { display: flex; align-items: center; gap: .2rem; }
+    .calendar-event-dot { width: 6px; height: 6px; border-radius: 50%; background: #8068aa; }
+    .calendar-event-dot.team-only { background: #8a9299; }
+    .calendar-day-count { color: var(--paper-muted); font-size: .6rem; font-weight: 700; }
+
+    .calendar-agenda {
+      margin-top: .8rem;
+      padding-top: .7rem;
+      border-top: 1px solid var(--paper-line);
+    }
+
+    .calendar-agenda-heading strong { display: block; font-size: .84rem; }
+    .calendar-agenda-heading span { display: block; margin-top: .1rem; color: var(--paper-muted); font-size: .7rem; }
+    .calendar-add-button { flex: 0 0 auto; min-height: 34px; padding: .35rem .65rem; font-size: .75rem; }
+    .calendar-selected-events { display: grid; gap: .35rem; margin-top: .55rem; }
+
+    .calendar-agenda-event {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: .5rem .65rem;
+      border: 1px solid var(--paper-line);
+      border-radius: 7px;
+      background: rgba(255,255,255,.76);
+      color: var(--paper-ink);
+      text-align: left;
+      transition: border-color .15s, background .15s;
+    }
+
+    .calendar-agenda-event:hover { border-color: #ad9c68; background: #fff; }
+    .calendar-agenda-event strong { overflow: hidden; font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
+    .calendar-agenda-event span { flex: 0 0 auto; color: var(--paper-muted); font-size: .68rem; }
+    .calendar-no-events { margin: .55rem 0 0; color: var(--paper-muted); font-size: .75rem; }
 
     .event-card,
     .resource-card,
@@ -272,7 +532,7 @@
       gap: .7rem;
       padding: .9rem;
       border: 1px solid var(--border);
-      border-radius: 7px;
+      border-radius: 8px;
       background: var(--surface-2);
     }
 
@@ -287,7 +547,7 @@
       padding-right: .75rem;
     }
 
-    .event-date strong { display: block; color: var(--gold); font-family: var(--font-mono); font-size: 1.15rem; }
+    .event-date strong { display: block; color: var(--gold); font-family: var(--font-mono); font-size: 1.08rem; }
     .event-date span { color: var(--muted); font-size: .72rem; }
     .event-info strong { display: block; }
     .event-info p { margin: .25rem 0 0; color: var(--muted); font-size: .82rem; }
@@ -303,11 +563,11 @@
     .content-fields { margin-top: .9rem; }
     .content-field { display: grid; gap: .4rem; }
 
-    .category-software { background: rgba(88,166,255,.14); color: #79c0ff; }
-    .category-mechanical { background: rgba(242,206,93,.14); color: #f2ce5d; }
-    .category-scouting { background: rgba(63,185,80,.14); color: #56d364; }
-    .category-outreach { background: rgba(188,140,255,.14); color: #bc8cff; }
-    .category-team-docs { background: rgba(139,148,158,.14); color: #b1bac4; }
+    .category-software { background: rgba(138,184,232,.12); color: #a7c7ed; }
+    .category-mechanical { background: rgba(217,189,115,.14); color: #dfc778; }
+    .category-scouting { background: rgba(120,197,150,.12); color: #8dd4a8; }
+    .category-outreach { background: rgba(155,135,209,.14); color: #b4a3e6; }
+    .category-team-docs { background: rgba(154,165,181,.12); color: #bac2ce; }
 
     .empty-state {
       padding: 1.25rem;
@@ -331,7 +591,7 @@
       padding: .75rem .9rem;
       border: 1px solid var(--border);
       border-left-width: 4px;
-      border-radius: 6px;
+      border-radius: 8px;
       background: var(--surface);
       box-shadow: 0 12px 30px rgba(0,0,0,.35);
       font-size: .85rem;
@@ -340,18 +600,51 @@
     .toast-success { border-left-color: var(--green); }
     .toast-error { border-left-color: var(--red); }
 
+    .dashboard-heading[id], .panel[id] { scroll-margin-top: 82px; }
+
     @media (max-width: 900px) {
+      .dashboard { flex-direction: column; }
+      .admin-sidebar {
+        position: sticky;
+        z-index: 30;
+        width: 100%;
+        height: auto;
+        flex: 0 0 auto;
+        padding: .7rem 1rem .5rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-brand { width: max-content; max-width: 100%; padding: 0 0 .55rem; border-bottom: 0; }
+      .sidebar-brand img { width: 32px; }
+      .sidebar-nav { flex-direction: row; gap: .3rem; overflow-x: auto; padding-top: .3rem; scrollbar-width: none; }
+      .sidebar-nav::-webkit-scrollbar { display: none; }
+      .sidebar-section-label, .sidebar-footer { display: none; }
+      .sidebar-link { min-height: 38px; flex: 0 0 auto; padding: .5rem .65rem; font-size: .77rem; white-space: nowrap; }
+      .sidebar-link svg { width: 16px; height: 16px; flex-basis: 16px; }
+      .dashboard-content { width: 100%; }
+      .topbar { position: static; height: 56px; padding: 0 1.25rem; }
+      .dashboard-heading[id], .panel[id] { scroll-margin-top: 110px; }
       .dashboard-grid { grid-template-columns: 1fr; }
       .left-column { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 620px) {
-      .topbar { height: auto; min-height: 68px; padding: .75rem 1rem; }
-      .brand-row span { display: none; }
+      .admin-sidebar { padding: .6rem .75rem .45rem; }
+      .sidebar-brand { padding-bottom: .4rem; }
+      .sidebar-brand img { width: 29px; }
+      .topbar { height: 52px; min-height: 52px; padding: .5rem .85rem; }
+      .topbar-context { font-size: .72rem; }
       .dashboard-main { padding: 1rem; }
       .dashboard-heading { align-items: start; }
+      .overview-grid { grid-template-columns: 1fr; }
       .form-grid { grid-template-columns: 1fr; }
       .form-field.full { grid-column: auto; }
+      .admin-calendar { padding: .8rem; }
+      .calendar-weekdays, .calendar-grid { gap: .2rem; }
+      .calendar-day { min-height: 52px; padding: .35rem .25rem; border-radius: 6px; }
+      .calendar-day-number { font-size: .72rem; }
+      .calendar-day-count { display: none; }
+      .calendar-agenda-heading { align-items: flex-start; }
       .event-card { grid-template-columns: 64px minmax(0, 1fr); }
       .event-card .card-actions { grid-column: 1 / -1; justify-content: flex-start; }
       .resource-card { grid-template-columns: 1fr; }
@@ -378,25 +671,95 @@
   </div>
 
   <div id="dashboard" class="dashboard" hidden>
-    <header class="topbar">
-      <div class="brand-row">
+    <aside class="admin-sidebar" aria-label="Admin sidebar">
+      <a class="sidebar-brand" href="#controlCenter">
         <img src="../assets/branding/6.png" alt="SuperNOVA logo">
-        <div><strong>SuperNOVA Admin</strong><span>FTC Team 31742</span></div>
+        <div><strong>SuperNOVA</strong><span>FTC Team 31742</span></div>
+      </a>
+      <nav class="sidebar-nav" aria-label="Admin sections">
+        <a class="sidebar-link active" href="#controlCenter" aria-current="location">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"/></svg>
+          <span>Control Center</span>
+        </a>
+        <a class="sidebar-link" href="#eventManager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9h17M8 13h3M8 17h3"/></svg>
+          <span>Events</span>
+        </a>
+        <a class="sidebar-link" href="#announcementManager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 15-5v14l-15-5zM4 10v4M8 15l1.5 5h4L12 16"/></svg>
+          <span>Announcements</span>
+        </a>
+        <a class="sidebar-link" href="#scoutingAccess">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.9 7.8-7 10-4.1-2.2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Scouting</span>
+        </a>
+        <p class="sidebar-section-label">Team tools</p>
+        <a class="sidebar-link" href="#mentorManager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.3 2.8-5 6.5-5s6 1.7 6.5 5M16 5.2a3.3 3.3 0 0 1 0 6.4M17 15c2.6.4 4 2 4.5 5"/></svg>
+          <span>Mentors</span>
+        </a>
+        <a class="sidebar-link" href="#resourcesManager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/><path d="M3 9h18"/></svg>
+          <span>Resources</span>
+        </a>
+        <a class="sidebar-link" href="#pageContentManager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V21H6z"/><path d="M14 3.5V8h4M9 12h6M9 16h6"/></svg>
+          <span>Website Content</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer"><span>FTC Team 31742 · Admin</span></div>
+    </aside>
+    <div class="dashboard-content">
+    <header class="topbar">
+      <div class="topbar-context">
+        <span class="topbar-context-dot" aria-hidden="true"></span>
+        <span class="topbar-context-label">Team 31742</span>
+        <span aria-hidden="true">/</span>
+        <span>Admin workspace</span>
       </div>
-      <button id="lockButton" class="secondary-button lock-button" type="button">Lock / Log Out</button>
+      <button id="lockButton" class="secondary-button lock-button" type="button">Log out</button>
     </header>
 
     <main class="dashboard-main">
-      <div class="dashboard-heading">
-        <div>
-          <h2>Control Center</h2>
-          <p>Manage team access, calendar events, mentors, announcements, page copy, and resources.</p>
+      <div id="controlCenterView" aria-labelledby="controlCenter">
+        <div id="controlCenter" class="dashboard-heading">
+          <div>
+            <p class="dashboard-eyebrow">Team operations</p>
+            <h2>Control Center</h2>
+            <p>Manage team access, calendar events, mentors, announcements, page copy, and resources.</p>
+          </div>
         </div>
+        <nav class="overview-grid" aria-label="Quick links">
+          <a class="overview-card" href="#eventManager">
+            <span class="overview-card-copy"><strong>Events</strong><span>Calendar and event details</span></span>
+            <span class="overview-card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="overview-card" href="#announcementManager">
+            <span class="overview-card-copy"><strong>Announcements</strong><span>Publish notices for the team</span></span>
+            <span class="overview-card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="overview-card" href="#scoutingAccess">
+            <span class="overview-card-copy"><strong>Scouting</strong><span>Manage access and page lock</span></span>
+            <span class="overview-card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="overview-card" href="#mentorManager">
+            <span class="overview-card-copy"><strong>Mentors</strong><span>Update team profiles</span></span>
+            <span class="overview-card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="overview-card" href="#resourcesManager">
+            <span class="overview-card-copy"><strong>Resources</strong><span>Manage shared team links</span></span>
+            <span class="overview-card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="overview-card" href="#pageContentManager">
+            <span class="overview-card-copy"><strong>Website Content</strong><span>Edit public page copy</span></span>
+            <span class="overview-card-arrow" aria-hidden="true">→</span>
+          </a>
+        </nav>
       </div>
 
       <div class="dashboard-grid">
         <div class="left-column">
-          <section class="panel">
+          <section id="scoutingAccess" class="panel">
             <div class="panel-header">
               <h3>Scouting Access</h3>
               <span id="scoutStatusBadge" class="status-badge status-active">ACTIVE</span>
@@ -406,7 +769,7 @@
               <p id="currentScoutPassword" class="password-readout">31742</p>
               <label class="field-label" for="newScoutPassword">New Password</label>
               <input id="newScoutPassword" class="text-input" type="text" minlength="1" placeholder="Enter new scouting password">
-              <button id="updateScoutPasswordButton" class="secondary-button" type="button" style="width:100%;margin-top:.65rem">Update Scout Password</button>
+              <button id="updateScoutPasswordButton" class="primary-button" type="button" style="width:100%;margin-top:.65rem">Update Scout Password</button>
 
               <div class="control-row" style="margin-top:1.25rem">
                 <div>
@@ -423,7 +786,7 @@
             </div>
           </section>
 
-          <section class="panel">
+          <section id="mentorManager" class="panel">
             <div class="panel-header"><h3>Mentor Manager</h3></div>
             <div class="panel-body">
               <form id="mentorForm">
@@ -444,7 +807,7 @@
             <div class="panel-body list-divider"><div id="mentorList" class="managed-list"><div class="empty-state">Loading mentors...</div></div></div>
           </section>
 
-          <section class="panel">
+          <section id="announcementManager" class="panel">
             <div class="panel-header"><h3>Announcement Manager</h3></div>
             <div class="panel-body">
               <form id="announcementForm">
@@ -466,8 +829,44 @@
         </div>
 
         <div class="right-column">
-          <section class="panel">
-            <div class="panel-header"><h3>Event Manager</h3></div>
+          <section id="eventManager" class="panel">
+            <div class="panel-header">
+              <h3>Event Manager</h3>
+              <span class="category-badge category-team-docs">Google Calendar</span>
+            </div>
+            <div class="admin-calendar">
+              <div class="calendar-toolbar">
+                <div>
+                  <p class="calendar-kicker">Month view</p>
+                  <h4 id="adminCalendarMonth" class="calendar-month-title"></h4>
+                </div>
+                <div class="calendar-toolbar-controls">
+                  <button id="calendarPreviousMonth" class="calendar-nav-button" type="button" aria-label="Previous month">&lsaquo;</button>
+                  <button id="calendarToday" class="secondary-button calendar-today-button" type="button">Today</button>
+                  <button id="calendarNextMonth" class="calendar-nav-button" type="button" aria-label="Next month">&rsaquo;</button>
+                </div>
+              </div>
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span class="calendar-weekday">Sun</span>
+                <span class="calendar-weekday">Mon</span>
+                <span class="calendar-weekday">Tue</span>
+                <span class="calendar-weekday">Wed</span>
+                <span class="calendar-weekday">Thu</span>
+                <span class="calendar-weekday">Fri</span>
+                <span class="calendar-weekday">Sat</span>
+              </div>
+              <div id="adminCalendarGrid" class="calendar-grid" role="group" aria-label="Monthly event calendar"></div>
+              <div class="calendar-agenda" aria-live="polite">
+                <div class="calendar-agenda-heading">
+                  <div>
+                    <strong id="calendarSelectedDate"></strong>
+                    <span id="calendarSelectedCount"></span>
+                  </div>
+                  <button id="addEventOnSelectedDate" class="secondary-button calendar-add-button" type="button">+ Add event</button>
+                </div>
+                <div id="calendarSelectedEvents" class="calendar-selected-events"></div>
+              </div>
+            </div>
             <div class="panel-body">
               <form id="eventForm">
                 <input id="eventEditId" type="hidden">
@@ -490,7 +889,7 @@
             <div class="panel-body" style="border-top:1px solid var(--border)"><div id="eventList" class="event-list"><div class="empty-state">Loading events...</div></div></div>
           </section>
 
-          <section class="panel">
+          <section id="resourcesManager" class="panel">
             <div class="panel-header"><h3>Resources Page Manager</h3></div>
             <div class="panel-body">
               <form id="resourceForm">
@@ -506,7 +905,7 @@
             <div class="panel-body" style="border-top:1px solid var(--border)"><div id="resourceList" class="resource-list"><div class="empty-state">Loading resources...</div></div></div>
           </section>
 
-          <section class="panel">
+          <section id="pageContentManager" class="panel">
             <div class="panel-header"><h3>Public Page Content</h3></div>
             <div class="panel-body">
               <label class="field-label" for="contentPageSelect">Page to edit</label>
@@ -526,6 +925,7 @@
         </div>
       </div>
     </main>
+    </div>
   </div>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
@@ -538,6 +938,9 @@
     const ADMIN_SESSION_KEY = "supernova_admin_authenticated";
     const ADMIN_TOKEN_KEY = "admin_token";
     const MOCK_PREFIX = "supernova_admin_mock_";
+    let adminEventRecords = [];
+    let adminCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let selectedAdminDate = formatAdminDateKey(new Date());
 
     const loginScreen = document.getElementById("loginScreen");
     const dashboard = document.getElementById("dashboard");
@@ -776,9 +1179,132 @@
       return element.innerHTML;
     }
 
+    function formatAdminDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+
+    function parseAdminDateKey(value) {
+      const [year, month, day] = String(value || "").split("-").map(Number);
+      return year && month && day ? new Date(year, month - 1, day) : new Date();
+    }
+
+    function renderAdminCalendar() {
+      const grid = document.getElementById("adminCalendarGrid");
+      if (!grid) return;
+
+      const monthStart = new Date(adminCalendarMonth.getFullYear(), adminCalendarMonth.getMonth(), 1);
+      const gridStart = new Date(monthStart.getFullYear(), monthStart.getMonth(), 1 - monthStart.getDay());
+      const todayKey = formatAdminDateKey(new Date());
+      const eventsByDate = new Map();
+      adminEventRecords.forEach((event) => {
+        if (!event.date) return;
+        if (!eventsByDate.has(event.date)) eventsByDate.set(event.date, []);
+        eventsByDate.get(event.date).push(event);
+      });
+
+      document.getElementById("adminCalendarMonth").textContent = monthStart.toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric"
+      });
+
+      const days = document.createDocumentFragment();
+      for (let index = 0; index < 42; index += 1) {
+        const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index);
+        const dateKey = formatAdminDateKey(date);
+        const dayEvents = eventsByDate.get(dateKey) || [];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "calendar-day";
+        button.dataset.calendarDate = dateKey;
+        if (date.getMonth() !== monthStart.getMonth()) button.classList.add("outside-month");
+        if (dateKey === todayKey) button.classList.add("today");
+        if (dateKey === selectedAdminDate) button.classList.add("selected");
+        button.setAttribute("aria-pressed", String(dateKey === selectedAdminDate));
+        button.setAttribute("aria-label", `${date.toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric"
+        })}${dayEvents.length ? `, ${dayEvents.length} event${dayEvents.length === 1 ? "" : "s"}` : ", no events"}`);
+        button.addEventListener("click", () => selectAdminCalendarDate(dateKey));
+
+        const number = document.createElement("span");
+        number.className = "calendar-day-number";
+        number.textContent = String(date.getDate());
+        button.appendChild(number);
+
+        if (dayEvents.length) {
+          const markers = document.createElement("span");
+          markers.className = "calendar-day-markers";
+          markers.setAttribute("aria-hidden", "true");
+          dayEvents.slice(0, 3).forEach((event) => {
+            const dot = document.createElement("span");
+            dot.className = `calendar-event-dot${event.visibility === "Team Only" ? " team-only" : ""}`;
+            dot.title = event.title || "Event";
+            markers.appendChild(dot);
+          });
+          if (dayEvents.length > 3) {
+            const count = document.createElement("span");
+            count.className = "calendar-day-count";
+            count.textContent = `+${dayEvents.length - 3}`;
+            markers.appendChild(count);
+          }
+          button.appendChild(markers);
+        }
+
+        days.appendChild(button);
+      }
+      grid.replaceChildren(days);
+
+      const selectedDate = parseAdminDateKey(selectedAdminDate);
+      const selectedEvents = eventsByDate.get(selectedAdminDate) || [];
+      document.getElementById("calendarSelectedDate").textContent = selectedDate.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+      document.getElementById("calendarSelectedCount").textContent =
+        `${selectedEvents.length} event${selectedEvents.length === 1 ? "" : "s"}`;
+
+      const selectedList = document.getElementById("calendarSelectedEvents");
+      if (!selectedEvents.length) {
+        const empty = document.createElement("p");
+        empty.className = "calendar-no-events";
+        empty.textContent = "No events on this day yet.";
+        selectedList.replaceChildren(empty);
+        return;
+      }
+
+      const selectedItems = document.createDocumentFragment();
+      selectedEvents.forEach((event) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "calendar-agenda-event";
+        const title = document.createElement("strong");
+        title.textContent = event.title || "Untitled event";
+        const time = document.createElement("span");
+        time.textContent = event.startTime ? `${event.startTime}${event.endTime ? `–${event.endTime}` : ""}` : "All day";
+        item.append(title, time);
+        item.addEventListener("click", () => beginEditEvent(event));
+        selectedItems.appendChild(item);
+      });
+      selectedList.replaceChildren(selectedItems);
+    }
+
+    function selectAdminCalendarDate(dateKey) {
+      selectedAdminDate = dateKey;
+      if (!document.getElementById("eventEditId").value) {
+        document.getElementById("eventDate").value = dateKey;
+      }
+      renderAdminCalendar();
+    }
+
     function renderEvents(events) {
       const list = document.getElementById("eventList");
       const sorted = [...(events || [])].sort((a, b) => `${a.date} ${a.startTime || ""}`.localeCompare(`${b.date} ${b.startTime || ""}`));
+      adminEventRecords = sorted;
+      renderAdminCalendar();
 
       if (!sorted.length) {
         list.innerHTML = '<div class="empty-state">No events scheduled.</div>';
@@ -822,6 +1348,9 @@
     }
 
     function beginEditEvent(event) {
+      selectedAdminDate = event.date || formatAdminDateKey(new Date());
+      const eventDate = parseAdminDateKey(selectedAdminDate);
+      adminCalendarMonth = new Date(eventDate.getFullYear(), eventDate.getMonth(), 1);
       document.getElementById("eventEditId").value = event.id;
       document.getElementById("eventCalendarId").value = event.calendarEventId || "";
       document.getElementById("eventTitle").value = event.title || "";
@@ -833,6 +1362,7 @@
       document.getElementById("eventVisibility").value = event.visibility === "Team Only" ? "Team Only" : "Public";
       document.getElementById("addEventButton").textContent = "Save Event";
       document.getElementById("cancelEventEditButton").hidden = false;
+      renderAdminCalendar();
       document.getElementById("eventForm").scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
@@ -840,6 +1370,7 @@
       document.getElementById("eventForm").reset();
       document.getElementById("eventEditId").value = "";
       document.getElementById("eventCalendarId").value = "";
+      document.getElementById("eventDate").value = selectedAdminDate;
       document.getElementById("addEventButton").textContent = "Add to Google Calendar";
       document.getElementById("cancelEventEditButton").hidden = true;
     }
@@ -1089,6 +1620,42 @@
       }
     });
 
+    const sidebarLinks = [...document.querySelectorAll(".sidebar-link")];
+    const adminPanels = [...document.querySelectorAll(".dashboard-grid .panel[id]")];
+    const controlCenterView = document.getElementById("controlCenterView");
+    const dashboardGrid = document.querySelector(".dashboard-grid");
+
+    function setActiveSidebarLink(currentLink) {
+      sidebarLinks.forEach((link) => {
+        const isCurrent = link === currentLink;
+        link.classList.toggle("active", isCurrent);
+        if (isCurrent) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }
+
+    function updateAdminView(route = window.location.hash) {
+      const selectedPanel = adminPanels.find((panel) => `#${panel.id}` === route);
+      const isOverview = !selectedPanel;
+      controlCenterView.hidden = !isOverview;
+      dashboardGrid.hidden = isOverview;
+      dashboardGrid.classList.toggle("single-view", !isOverview);
+      adminPanels.forEach((panel) => {
+        panel.hidden = !isOverview && panel !== selectedPanel;
+      });
+
+      const currentLink = sidebarLinks.find((link) => link.getAttribute("href") === (selectedPanel ? `#${selectedPanel.id}` : "#controlCenter")) || sidebarLinks[0];
+      setActiveSidebarLink(currentLink);
+    }
+
+    sidebarLinks.forEach((link) => link.addEventListener("click", () => updateAdminView(link.getAttribute("href"))));
+    document.querySelector(".sidebar-brand").addEventListener("click", () => updateAdminView("#controlCenter"));
+    document.querySelectorAll(".overview-card").forEach((link) => {
+      link.addEventListener("click", () => updateAdminView(link.getAttribute("href")));
+    });
+    window.addEventListener("hashchange", () => updateAdminView());
+    updateAdminView();
+
     document.getElementById("lockButton").addEventListener("click", () => {
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
       sessionStorage.removeItem(ADMIN_TOKEN_KEY);
@@ -1161,6 +1728,31 @@
     });
 
     document.getElementById("cancelEventEditButton").addEventListener("click", resetEventForm);
+    document.getElementById("calendarPreviousMonth").addEventListener("click", () => {
+      adminCalendarMonth = new Date(adminCalendarMonth.getFullYear(), adminCalendarMonth.getMonth() - 1, 1);
+      renderAdminCalendar();
+    });
+    document.getElementById("calendarNextMonth").addEventListener("click", () => {
+      adminCalendarMonth = new Date(adminCalendarMonth.getFullYear(), adminCalendarMonth.getMonth() + 1, 1);
+      renderAdminCalendar();
+    });
+    document.getElementById("calendarToday").addEventListener("click", () => {
+      const today = new Date();
+      adminCalendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      selectAdminCalendarDate(formatAdminDateKey(today));
+    });
+    document.getElementById("addEventOnSelectedDate").addEventListener("click", () => {
+      resetEventForm();
+      document.getElementById("eventDate").value = selectedAdminDate;
+      document.getElementById("eventTitle").focus();
+    });
+    document.getElementById("eventDate").addEventListener("change", (event) => {
+      if (!event.currentTarget.value) return;
+      selectedAdminDate = event.currentTarget.value;
+      const date = parseAdminDateKey(selectedAdminDate);
+      adminCalendarMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+      renderAdminCalendar();
+    });
 
     document.getElementById("announcementForm").addEventListener("submit", async (event) => {
       event.preventDefault();
