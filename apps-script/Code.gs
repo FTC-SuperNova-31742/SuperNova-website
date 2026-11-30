@@ -8,14 +8,21 @@ const ADMIN_RESOURCES_SHEET = "Resources";
 const ADMIN_ANNOUNCEMENTS_SHEET = "Announcements";
 const ADMIN_MENTORS_SHEET = "Mentors";
 const ADMIN_CONTENT_SHEET = "Page Content";
+const ATTENDANCE_SPREADSHEET_ID = "12luOdy6siw4L4tiuxuLVjZjb2iCIlmJ-7I4GuVPgCIw";
+const ATTENDANCE_ROSTER_SHEET = "Attendance Roster";
+const ATTENDANCE_SESSIONS_SHEET = "Attendance Sessions";
+const ATTENDANCE_RECORDS_SHEET = "Attendance Records";
 const TEAM_CALENDAR_ID = "bvmsftc@gmail.com";
 const ADMIN_PASSWORD = "supernova";
-const ADMIN_API_VERSION = "2026-11-29.1";
+const ADMIN_API_VERSION = "2026-11-29.2";
 
 const EVENT_HEADERS = ["ID", "Title", "Date", "Start Time", "End Time", "Location", "Category", "Visibility", "Calendar Event ID"];
 const ANNOUNCEMENT_HEADERS = ["ID", "Title", "Message", "Start Date", "End Date"];
 const MENTOR_HEADERS = ["ID", "Name", "Role", "Image", "Description", "Sort Order"];
 const CONTENT_HEADERS = ["Page", "Key", "Value"];
+const ATTENDANCE_ROSTER_HEADERS = ["Member ID", "Name", "Team ID", "Competition Role", "Permission Slip", "Active"];
+const ATTENDANCE_SESSION_HEADERS = ["Session ID", "Session Date"];
+const ATTENDANCE_RECORD_HEADERS = ["Session ID", "Member ID", "Status"];
 const DEFAULT_MENTORS = [
   ["mentor-1", "Tej Shah", "Head Coach", "assets/mugshots/Tej-Shah.jpg", "Tej Shah manages the entire team through logistics, meeting planning, and team guidance, while also guiding the software department.", 10],
   ["mentor-2", "Yutong Zhu", "Lead Software Mentor", "assets/mugshots/Yutong-Zhu.jpg", "Yutong Zhu guides the software department and teaches Java and block-based programming.", 20],
@@ -112,7 +119,7 @@ function doGet(request) {
   const action = request && request.parameter ? request.parameter.action : "";
   const type = request && request.parameter ? request.parameter.type : "";
 
-  if ((type || action === "events" || action === "announcements")
+  if ((type || action === "events" || action === "announcements" || action === "attendance")
       && request.parameter.admin_token !== ADMIN_PASSWORD) {
     return jsonpResponse({ ok: false, error: "Unauthorized" }, callback);
   }
@@ -124,6 +131,10 @@ function doGet(request) {
 
   if (action === "events" || type === "events") {
     return adminJsonpResponse({ ok: true, events: getManageableEvents() }, callback);
+  }
+
+  if (action === "attendance" || type === "attendance") {
+    return adminJsonpResponse({ ok: true, attendance: getAdminAttendance() }, callback);
   }
 
   if (action === "public_events") {
@@ -316,6 +327,276 @@ function setAdminSetting(key, value) {
     }
   }
   sheet.appendRow([key, value]);
+}
+
+function getAdminSetting(key) {
+  const sheet = getOrCreateAdminSheet(ADMIN_SETTINGS_SHEET);
+  if (sheet.getLastRow() < 2) return "";
+  const values = sheet.getRange(1, 1, sheet.getLastRow(), 2).getValues();
+  const row = values.find((item) => String(item[0]).trim() === key);
+  return row ? String(row[1] || "") : "";
+}
+
+function getAdminAttendance() {
+  const rosterSheet = getOrCreateAdminSheet(ATTENDANCE_ROSTER_SHEET);
+  const sessionsSheet = getOrCreateAdminSheet(ATTENDANCE_SESSIONS_SHEET);
+  const recordsSheet = getOrCreateAdminSheet(ATTENDANCE_RECORDS_SHEET);
+  ensureSheetHeaders(rosterSheet, ATTENDANCE_ROSTER_HEADERS);
+  ensureSheetHeaders(sessionsSheet, ATTENDANCE_SESSION_HEADERS);
+  ensureSheetHeaders(recordsSheet, ATTENDANCE_RECORD_HEADERS);
+
+  const members = rosterSheet.getLastRow() < 2
+    ? []
+    : rosterSheet.getRange(2, 1, rosterSheet.getLastRow() - 1, ATTENDANCE_ROSTER_HEADERS.length).getDisplayValues()
+      .filter((row) => row[0] && row[1] && String(row[5]).toLowerCase() !== "false")
+      .map((row) => ({
+        id: String(row[0]),
+        name: String(row[1]),
+        teamId: String(row[2] || ""),
+        competitionRole: String(row[3] || ""),
+        permissionSlip: String(row[4] || "")
+      }));
+  const sessions = sessionsSheet.getLastRow() < 2
+    ? []
+    : sessionsSheet.getRange(2, 1, sessionsSheet.getLastRow() - 1, ATTENDANCE_SESSION_HEADERS.length).getDisplayValues()
+      .filter((row) => row[0] && row[1])
+      .map((row) => ({ id: String(row[0]), date: String(row[1]) }));
+  const records = recordsSheet.getLastRow() < 2
+    ? []
+    : recordsSheet.getRange(2, 1, recordsSheet.getLastRow() - 1, ATTENDANCE_RECORD_HEADERS.length).getDisplayValues()
+      .filter((row) => row[0] && row[1])
+      .map((row) => ({
+        sessionId: String(row[0]),
+        memberId: String(row[1]),
+        status: normalizeAttendanceStatus(row[2])
+      }));
+
+  return {
+    members,
+    sessions,
+    records,
+    imported: Boolean(getAdminSetting("attendance_imported_at"))
+  };
+}
+
+function normalizeAttendanceStatus(value) {
+  const status = String(value || "").trim().toLowerCase();
+  const statuses = {
+    present: "Present",
+    absent: "Absent",
+    excused: "Excused",
+    unmarked: "Unmarked"
+  };
+  return statuses[status] || "Unmarked";
+}
+
+function importAttendanceRoster() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    if (getAdminSetting("attendance_imported_at")) {
+      throw new Error("The attendance roster has already been imported.");
+    }
+
+    const rosterSheet = getOrCreateAdminSheet(ATTENDANCE_ROSTER_SHEET);
+    const sessionsSheet = getOrCreateAdminSheet(ATTENDANCE_SESSIONS_SHEET);
+    const recordsSheet = getOrCreateAdminSheet(ATTENDANCE_RECORDS_SHEET);
+    ensureSheetHeaders(rosterSheet, ATTENDANCE_ROSTER_HEADERS);
+    ensureSheetHeaders(sessionsSheet, ATTENDANCE_SESSION_HEADERS);
+    ensureSheetHeaders(recordsSheet, ATTENDANCE_RECORD_HEADERS);
+    if ([rosterSheet, sessionsSheet, recordsSheet].some((sheet) => sheet.getLastRow() > 1)) {
+      throw new Error("Attendance data already exists in the admin spreadsheet; the import will not overwrite it.");
+    }
+
+    const source = SpreadsheetApp.openById(ATTENDANCE_SPREADSHEET_ID);
+    const membersByKey = new Map();
+    const sessions = [];
+    const records = [];
+
+    source.getSheets().forEach((sourceSheet) => {
+      const values = sourceSheet.getDataRange().getDisplayValues();
+      const headerIndex = values.findIndex((row) => {
+        const headers = row.map(normalizeAttendanceHeader);
+        return headers.some((header) => header === "name" || header === "first name")
+          && headers.some((header) => header === "comp" || header === "competition" || header === "competition role")
+          && headers.some((header) => header.includes("permission") || header.includes("permis"))
+          && headers.some((header) => header === "email" || header === "team id" || header === "ftc id");
+      });
+      if (headerIndex < 0) return;
+
+      const headers = values[headerIndex].map(normalizeAttendanceHeader);
+      const nameIndex = headers.findIndex((header) => header === "name" || header === "first name");
+      const teamIdIndex = headers.findIndex((header) => header === "team id" || header === "ftc id" || header === "email");
+      const roleIndex = headers.findIndex((header) => header === "comp" || header === "competition" || header === "competition role");
+      const permissionIndex = headers.findIndex((header) => header.includes("permission") || header.includes("permis"));
+      const attendanceIndex = headers.findIndex((header) => header === "attendance" || header === "status");
+      const sessionId = `legacy-${Utilities.getUuid()}`;
+      const sessionDate = sourceSheet.getName();
+      const sessionRecords = [];
+
+      values.slice(headerIndex + 1).forEach((row) => {
+        const name = String(row[nameIndex] || "").trim();
+        if (!name) return;
+
+        const sourceTeamId = String(row[teamIdIndex] || "").trim();
+        const teamId = /^\d{4,10}$/.test(sourceTeamId) ? sourceTeamId : "";
+        const memberKey = (teamId || name).toLowerCase();
+        let member = membersByKey.get(memberKey);
+        if (!member) {
+          member = {
+            id: `member-${Utilities.getUuid()}`,
+            name,
+            teamId,
+            competitionRole: String(row[roleIndex] || "").trim(),
+            permissionSlip: String(row[permissionIndex] || "").trim()
+          };
+          membersByKey.set(memberKey, member);
+        } else {
+          member.name = name;
+          member.teamId = teamId || member.teamId;
+          member.competitionRole = String(row[roleIndex] || "").trim() || member.competitionRole;
+          member.permissionSlip = String(row[permissionIndex] || "").trim() || member.permissionSlip;
+        }
+
+        sessionRecords.push([sessionId, member.id, normalizeAttendanceStatus(row[attendanceIndex >= 0 ? attendanceIndex : 0])]);
+      });
+
+      if (sessionRecords.length) {
+        sessions.push([sessionId, sessionDate]);
+        records.push(...sessionRecords);
+      }
+    });
+
+    const members = [...membersByKey.values()];
+    if (!members.length || !sessions.length) {
+      throw new Error("No roster tabs with the expected name, team ID, competition, and permission columns were found.");
+    }
+
+    rosterSheet.getRange(2, 1, members.length, ATTENDANCE_ROSTER_HEADERS.length)
+      .setValues(members.map((member) => [
+        member.id,
+        member.name,
+        member.teamId,
+        member.competitionRole,
+        member.permissionSlip,
+        true
+      ]));
+    sessionsSheet.getRange(2, 1, sessions.length, ATTENDANCE_SESSION_HEADERS.length).setValues(sessions);
+    recordsSheet.getRange(2, 1, records.length, ATTENDANCE_RECORD_HEADERS.length).setValues(records);
+    setAdminSetting("attendance_imported_at", new Date().toISOString());
+    return getAdminAttendance();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function normalizeAttendanceHeader(value) {
+  return String(value || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function createAttendanceSession(payload) {
+  const date = String(payload.date || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Choose a valid attendance date.");
+
+  const attendance = getAdminAttendance();
+  if (!attendance.members.length) throw new Error("Import the roster before creating an attendance session.");
+  if (attendance.sessions.some((session) => session.date === date)) {
+    throw new Error("An attendance session already exists for that date.");
+  }
+
+  const sessionId = `session-${date}`;
+  const sessionsSheet = getOrCreateAdminSheet(ATTENDANCE_SESSIONS_SHEET);
+  const recordsSheet = getOrCreateAdminSheet(ATTENDANCE_RECORDS_SHEET);
+  sessionsSheet.appendRow([sessionId, date]);
+  const rows = attendance.members.map((member) => [sessionId, member.id, "Unmarked"]);
+  if (rows.length) {
+    recordsSheet.getRange(recordsSheet.getLastRow() + 1, 1, rows.length, ATTENDANCE_RECORD_HEADERS.length).setValues(rows);
+  }
+  return getAdminAttendance();
+}
+
+function saveAttendance(payload) {
+  if (!Array.isArray(payload.members) || !Array.isArray(payload.records)) {
+    throw new Error("Roster and attendance changes must be provided.");
+  }
+
+  const attendance = getAdminAttendance();
+  const rosterSheet = getOrCreateAdminSheet(ATTENDANCE_ROSTER_SHEET);
+  const existingRows = rosterSheet.getLastRow() < 2
+    ? []
+    : rosterSheet.getRange(2, 1, rosterSheet.getLastRow() - 1, ATTENDANCE_ROSTER_HEADERS.length).getValues();
+  const rosterRowById = new Map(existingRows.map((row, index) => [String(row[0]), index + 2]));
+  const submittedIds = new Set();
+  const validMembers = new Map();
+
+  payload.members.forEach((member) => {
+    const id = String(member.id || "").trim();
+    const name = String(member.name || "").trim();
+    if (!id || !name || submittedIds.has(id)) throw new Error("Every roster member needs a unique ID and name.");
+    submittedIds.add(id);
+    validMembers.set(id, {
+      id,
+      name,
+      teamId: String(member.teamId || "").trim(),
+      competitionRole: String(member.competitionRole || "").trim(),
+      permissionSlip: String(member.permissionSlip || "").trim()
+    });
+  });
+
+  const sessionId = String(payload.sessionId || "").trim();
+  if (!sessionId && payload.records.length) throw new Error("Select an attendance session before saving attendance.");
+  if (sessionId && !attendance.sessions.some((session) => session.id === sessionId)) {
+    throw new Error("The selected attendance session no longer exists.");
+  }
+
+  const recordValues = new Map();
+  payload.records.forEach((record) => {
+    const memberId = String(record.memberId || "").trim();
+    if (!validMembers.has(memberId)) throw new Error("Attendance contains a member who is not in the roster.");
+    if (record.sessionId && String(record.sessionId) !== sessionId) {
+      throw new Error("Attendance records must match the selected session.");
+    }
+    if (recordValues.has(memberId)) throw new Error("Attendance contains duplicate member records.");
+    const status = String(record.status || "").trim();
+    if (!["Present", "Absent", "Excused", "Unmarked"].includes(status)) {
+      throw new Error("Choose a valid attendance status.");
+    }
+    recordValues.set(memberId, status);
+  });
+
+  const rowsToAdd = [];
+  validMembers.forEach((member) => {
+    const rowValues = [member.id, member.name, member.teamId, member.competitionRole, member.permissionSlip, true];
+    const rowNumber = rosterRowById.get(member.id);
+    if (rowNumber) rosterSheet.getRange(rowNumber, 1, 1, ATTENDANCE_ROSTER_HEADERS.length).setValues([rowValues]);
+    else rowsToAdd.push(rowValues);
+  });
+  if (rowsToAdd.length) {
+    rosterSheet.getRange(rosterSheet.getLastRow() + 1, 1, rowsToAdd.length, ATTENDANCE_ROSTER_HEADERS.length).setValues(rowsToAdd);
+  }
+
+  if (sessionId) {
+    const recordsSheet = getOrCreateAdminSheet(ATTENDANCE_RECORDS_SHEET);
+    const storedRecords = recordsSheet.getLastRow() < 2
+      ? []
+      : recordsSheet.getRange(2, 1, recordsSheet.getLastRow() - 1, ATTENDANCE_RECORD_HEADERS.length).getValues();
+    const recordRowByMemberId = new Map();
+    storedRecords.forEach((row, index) => {
+      if (String(row[0]) === sessionId) recordRowByMemberId.set(String(row[1]), index + 2);
+    });
+
+    const rowsToAdd = [];
+    recordValues.forEach((status, memberId) => {
+      const rowNumber = recordRowByMemberId.get(memberId);
+      if (rowNumber) recordsSheet.getRange(rowNumber, 3).setValue(status);
+      else rowsToAdd.push([sessionId, memberId, status]);
+    });
+    if (rowsToAdd.length) {
+      recordsSheet.getRange(recordsSheet.getLastRow() + 1, 1, rowsToAdd.length, ATTENDANCE_RECORD_HEADERS.length).setValues(rowsToAdd);
+    }
+  }
+
+  return getAdminAttendance();
 }
 
 function getAdminEventSheet() {
@@ -610,6 +891,18 @@ function formatSheetDate(value) {
 }
 
 function handleAdminPost(action, payload) {
+  if (action === "import_attendance") {
+    return adminJsonResponse({ ok: true, attendance: importAttendanceRoster() });
+  }
+
+  if (action === "create_attendance_session") {
+    return adminJsonResponse({ ok: true, attendance: createAttendanceSession(payload) });
+  }
+
+  if (action === "save_attendance") {
+    return adminJsonResponse({ ok: true, attendance: saveAttendance(payload) });
+  }
+
   if (action === "update_scout_password") {
     setAdminSetting("scout_password", payload.scout_password || "31742");
     return adminJsonResponse({ ok: true, settings: getAdminSettings() });

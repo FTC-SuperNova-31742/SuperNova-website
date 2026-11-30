@@ -393,6 +393,42 @@
     .textarea-input { min-height: 88px; resize: vertical; }
     .form-actions { display: flex; justify-content: flex-end; gap: .55rem; margin-top: 1rem; }
 
+    .announcement-editor-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(260px, .95fr);
+      align-items: start;
+      gap: 1.25rem;
+    }
+
+    .announcement-preview {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-2);
+    }
+
+    .announcement-preview-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
+    .announcement-preview-kicker { margin: 0 0 .1rem; color: var(--muted); font-family: var(--font-mono); font-size: .62rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .announcement-preview-heading h4 { margin: 0; font-size: .88rem; }
+    .announcement-preview-badge { padding: .25rem .5rem; border-radius: 999px; background: var(--accent-soft); color: #9cbbff; font-size: .6rem; font-weight: 800; letter-spacing: .08em; }
+
+    .announcement-preview-card {
+      padding: 1.1rem 1.2rem;
+      border: 2px solid #f2ce5d;
+      border-radius: 12px;
+      background: #24293d;
+    }
+
+    .announcement-preview-card h2 { margin: 0 0 .45rem; color: #f2ce5d; font-family: var(--font-mono); font-size: 1.05rem; }
+    .announcement-preview-card p { margin: 0; color: #e2e8f0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .announcement-preview-card .announcement-preview-placeholder { color: #929bad; font-style: italic; }
+    .announcement-preview-schedule { margin-top: .9rem; }
+    .announcement-preview-schedule strong { color: #c3cbd7; font-size: .72rem; }
+    .announcement-preview-schedule strong span { color: var(--muted); font-weight: 400; }
+    .announcement-preview-schedule p, .announcement-preview-note { margin: .2rem 0 0; color: var(--muted); font-size: .72rem; }
+    .announcement-preview-note { margin-top: .7rem; }
+
     .event-list,
     .resource-list,
     .managed-list { display: grid; gap: .75rem; }
@@ -525,6 +561,28 @@
     .calendar-agenda-event span { flex: 0 0 auto; color: var(--paper-muted); font-size: .68rem; }
     .calendar-no-events { margin: .55rem 0 0; color: var(--paper-muted); font-size: .75rem; }
 
+    .calendar-sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .7rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 10, 16, .28);
+    }
+
+    .calendar-sync-state { display: flex; min-width: 0; align-items: center; gap: .6rem; }
+    .calendar-sync-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--muted); }
+    .calendar-sync-copy { min-width: 0; }
+    .calendar-sync-copy strong { display: block; font-size: .76rem; }
+    .calendar-sync-copy span { display: block; margin-top: .08rem; color: var(--muted); font-size: .68rem; overflow-wrap: anywhere; }
+    .calendar-sync-last { flex: 0 0 auto; color: var(--muted); font-size: .67rem; text-align: right; }
+    .calendar-sync-bar[data-state="checking"] .calendar-sync-dot { background: var(--gold); box-shadow: 0 0 9px rgba(217,189,115,.38); }
+    .calendar-sync-bar[data-state="syncing"] .calendar-sync-dot { background: var(--accent-hover); box-shadow: 0 0 9px rgba(67,129,245,.5); }
+    .calendar-sync-bar[data-state="connected"] .calendar-sync-dot { background: var(--green); box-shadow: 0 0 9px rgba(120,197,150,.4); }
+    .calendar-sync-bar[data-state="error"] .calendar-sync-dot { background: var(--red); box-shadow: 0 0 9px rgba(232,135,130,.4); }
+    .calendar-sync-bar[data-state="error"] .calendar-sync-copy span { color: #f09a94; }
+
     .event-card,
     .resource-card,
     .managed-card {
@@ -562,6 +620,20 @@
     .managed-card p { margin: .3rem 0 0; color: var(--muted); font-size: .82rem; white-space: pre-wrap; }
     .content-fields { margin-top: .9rem; }
     .content-field { display: grid; gap: .4rem; }
+
+    .attendance-privacy-note { margin: 0 0 .85rem; color: var(--muted); font-size: .78rem; }
+    .attendance-toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(270px, 1.2fr); align-items: end; gap: .8rem; }
+    .attendance-session-form { display: flex; align-items: end; gap: .55rem; }
+    .attendance-session-form .form-field { flex: 1; }
+    .attendance-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .85rem; }
+    .attendance-summary { margin: .8rem 0 0; color: var(--muted); font-size: .76rem; }
+    .attendance-table-wrap { overflow-x: auto; }
+    .attendance-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .78rem; }
+    .attendance-table th, .attendance-table td { padding: .65rem .55rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    .attendance-table th { color: var(--muted); font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .attendance-field { width: 100%; min-width: 90px; min-height: 36px; padding: .4rem .5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--text); font: inherit; }
+    .attendance-field:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 1px; }
+    .attendance-permission { color: var(--muted); }
 
     .category-software { background: rgba(138,184,232,.12); color: #a7c7ed; }
     .category-mechanical { background: rgba(217,189,115,.14); color: #dfc778; }
@@ -626,6 +698,8 @@
       .dashboard-heading[id], .panel[id] { scroll-margin-top: 110px; }
       .dashboard-grid { grid-template-columns: 1fr; }
       .left-column { grid-template-columns: 1fr; }
+      .announcement-editor-grid { grid-template-columns: 1fr; }
+      .attendance-toolbar { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 620px) {
@@ -645,6 +719,9 @@
       .calendar-day-number { font-size: .72rem; }
       .calendar-day-count { display: none; }
       .calendar-agenda-heading { align-items: flex-start; }
+      .calendar-sync-bar { align-items: flex-start; flex-direction: column; gap: .35rem; padding: .65rem .8rem; }
+      .calendar-sync-last { padding-left: 1.1rem; text-align: left; }
+      .attendance-session-form { align-items: stretch; flex-direction: column; }
       .event-card { grid-template-columns: 64px minmax(0, 1fr); }
       .event-card .card-actions { grid-column: 1 / -1; justify-content: flex-start; }
       .resource-card { grid-template-columns: 1fr; }
@@ -694,6 +771,10 @@
           <span>Scouting</span>
         </a>
         <p class="sidebar-section-label">Team tools</p>
+        <a class="sidebar-link" href="#attendanceManager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9h17M8 13l1.5 1.5L12 12M14 14h3"/></svg>
+          <span>Attendance</span>
+        </a>
         <a class="sidebar-link" href="#mentorManager">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.3 2.8-5 6.5-5s6 1.7 6.5 5M16 5.2a3.3 3.3 0 0 1 0 6.4M17 15c2.6.4 4 2 4.5 5"/></svg>
           <span>Mentors</span>
@@ -730,6 +811,10 @@
           </div>
         </div>
         <nav class="overview-grid" aria-label="Quick links">
+          <a class="overview-card" href="#attendanceManager">
+            <span class="overview-card-copy"><strong>Attendance</strong><span>Roster, sessions, and check-ins</span></span>
+            <span class="overview-card-arrow" aria-hidden="true">→</span>
+          </a>
           <a class="overview-card" href="#eventManager">
             <span class="overview-card-copy"><strong>Events</strong><span>Calendar and event details</span></span>
             <span class="overview-card-arrow" aria-hidden="true">→</span>
@@ -759,6 +844,48 @@
 
       <div class="dashboard-grid">
         <div class="left-column">
+          <section id="attendanceManager" class="panel">
+            <div class="panel-header">
+              <h3>Attendance Roster</h3>
+              <span class="category-badge category-scouting">Admin only</span>
+            </div>
+            <div class="panel-body">
+              <p class="attendance-privacy-note">Roster details stay in the admin dashboard and are not published on the public website.</p>
+              <div class="attendance-toolbar">
+                <div class="form-field">
+                  <label class="field-label" for="attendanceSessionSelect">Attendance session</label>
+                  <select id="attendanceSessionSelect" class="select-input" disabled>
+                    <option value="">No sessions yet</option>
+                  </select>
+                </div>
+                <form id="attendanceSessionForm" class="attendance-session-form">
+                  <div class="form-field">
+                    <label class="field-label" for="attendanceSessionDate">New session date</label>
+                    <input id="attendanceSessionDate" class="text-input" type="date" required>
+                  </div>
+                  <button class="secondary-button" type="submit">Create session</button>
+                </form>
+              </div>
+              <p id="attendanceSummary" class="attendance-summary">Loading attendance roster...</p>
+              <div class="attendance-actions">
+                <button id="attendanceImportButton" class="secondary-button" type="button" hidden>Import existing roster</button>
+                <button id="addAttendanceMemberButton" class="secondary-button" type="button">+ Add member</button>
+                <button id="saveAttendanceButton" class="primary-button" type="button" disabled>Save roster & attendance</button>
+              </div>
+            </div>
+            <div class="panel-body list-divider">
+              <div id="attendanceEmpty" class="empty-state">Loading attendance roster...</div>
+              <div id="attendanceTableWrap" class="attendance-table-wrap" hidden>
+                <table class="attendance-table">
+                  <thead>
+                    <tr><th scope="col">Name</th><th scope="col">Team ID</th><th scope="col">Competition role</th><th scope="col">Permission slip</th><th scope="col">Attendance</th></tr>
+                  </thead>
+                  <tbody id="attendanceRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
           <section id="scoutingAccess" class="panel">
             <div class="panel-header">
               <h3>Scouting Access</h3>
@@ -810,19 +937,39 @@
           <section id="announcementManager" class="panel">
             <div class="panel-header"><h3>Announcement Manager</h3></div>
             <div class="panel-body">
-              <form id="announcementForm">
-                <input id="announcementEditId" type="hidden">
-                <div class="form-grid">
-                  <div class="form-field full"><label class="field-label" for="announcementTitle">Title</label><input id="announcementTitle" class="text-input" required></div>
-                  <div class="form-field full"><label class="field-label" for="announcementMessage">Message</label><textarea id="announcementMessage" class="textarea-input" required></textarea></div>
-                  <div class="form-field"><label class="field-label" for="announcementStartDate">Show from (optional)</label><input id="announcementStartDate" class="text-input" type="date"></div>
-                  <div class="form-field"><label class="field-label" for="announcementEndDate">Show until (optional)</label><input id="announcementEndDate" class="text-input" type="date"></div>
-                </div>
-                <div class="form-actions">
-                  <button id="saveAnnouncementButton" class="primary-button" type="submit" style="width:auto">Add Announcement</button>
-                  <button id="cancelAnnouncementEditButton" class="secondary-button" type="button" hidden>Cancel</button>
-                </div>
-              </form>
+              <div class="announcement-editor-grid">
+                <form id="announcementForm">
+                  <input id="announcementEditId" type="hidden">
+                  <div class="form-grid">
+                    <div class="form-field full"><label class="field-label" for="announcementTitle">Title</label><input id="announcementTitle" class="text-input" required></div>
+                    <div class="form-field full"><label class="field-label" for="announcementMessage">Message</label><textarea id="announcementMessage" class="textarea-input" required></textarea></div>
+                    <div class="form-field"><label class="field-label" for="announcementStartDate">Show from (optional)</label><input id="announcementStartDate" class="text-input" type="date"></div>
+                    <div class="form-field"><label class="field-label" for="announcementEndDate">Show until (optional)</label><input id="announcementEndDate" class="text-input" type="date"></div>
+                  </div>
+                  <div class="form-actions">
+                    <button id="saveAnnouncementButton" class="primary-button" type="submit" style="width:auto">Add Announcement</button>
+                    <button id="cancelAnnouncementEditButton" class="secondary-button" type="button" hidden>Cancel</button>
+                  </div>
+                </form>
+                <aside class="announcement-preview" aria-label="Announcement preview">
+                  <div class="announcement-preview-heading">
+                    <div>
+                      <p class="announcement-preview-kicker">Live preview</p>
+                      <h4>Public homepage</h4>
+                    </div>
+                    <span class="announcement-preview-badge">PREVIEW</span>
+                  </div>
+                  <article class="announcement-preview-card">
+                    <h2 id="announcementPreviewTitle" class="announcement-preview-placeholder">Your announcement title</h2>
+                    <p id="announcementPreviewMessage" class="announcement-preview-placeholder">Your announcement message will appear here.</p>
+                  </article>
+                  <div class="announcement-preview-schedule">
+                    <strong>Schedule <span>(not shown publicly)</span></strong>
+                    <p id="announcementPreviewSchedule">Starts immediately · No end date</p>
+                  </div>
+                  <p class="announcement-preview-note">Changes appear on the public site after you save.</p>
+                </aside>
+              </div>
             </div>
             <div class="panel-body list-divider"><div id="announcementList" class="managed-list"><div class="empty-state">Loading announcements...</div></div></div>
           </section>
@@ -833,6 +980,16 @@
             <div class="panel-header">
               <h3>Event Manager</h3>
               <span class="category-badge category-team-docs">Google Calendar</span>
+            </div>
+            <div id="calendarSyncStatus" class="calendar-sync-bar" data-state="checking" role="status" aria-live="polite">
+              <div class="calendar-sync-state">
+                <span class="calendar-sync-dot" aria-hidden="true"></span>
+                <div class="calendar-sync-copy">
+                  <strong id="calendarSyncLabel">Checking Google Calendar...</strong>
+                  <span id="calendarSyncDetail">Waiting for the first calendar check</span>
+                </div>
+              </div>
+              <span id="calendarSyncLastChecked" class="calendar-sync-last">No successful checks yet</span>
             </div>
             <div class="admin-calendar">
               <div class="calendar-toolbar">
@@ -933,7 +1090,7 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzK2UbQb6dhKJZa5NR-RstlESIKMdzR2SgtbEy-2ueLvVH74Ak9sigMNeWxrQ7eJ8v2bg/exec";
     const ADMIN_PASSWORD_HASH = "e498423d689178b7ee79bf9e9f61308b9bc47ce78a16f8fc517e5793ae74d116";
-    const ADMIN_API_VERSION = "2026-11-29.1";
+    const ADMIN_API_VERSION = "2026-11-29.2";
 
     const ADMIN_SESSION_KEY = "supernova_admin_authenticated";
     const ADMIN_TOKEN_KEY = "admin_token";
@@ -941,6 +1098,10 @@
     let adminEventRecords = [];
     let adminCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     let selectedAdminDate = formatAdminDateKey(new Date());
+    let lastCalendarCheck = null;
+    let attendanceData = { members: [], sessions: [], records: [], imported: false };
+    let selectedAttendanceSessionId = "";
+    let attendanceDirty = false;
 
     const loginScreen = document.getElementById("loginScreen");
     const dashboard = document.getElementById("dashboard");
@@ -956,7 +1117,8 @@
         resources: [],
         announcements: [],
         mentors: [],
-        site_content: []
+        site_content: [],
+        attendance: { members: [], sessions: [], records: [], imported: false }
       };
       const saved = localStorage.getItem(`${MOCK_PREFIX}${type}`);
       if (saved) {
@@ -994,7 +1156,8 @@
         resources: "resources",
         announcements: "announcements",
         mentors: "mentors",
-        site_content: "content"
+        site_content: "content",
+        attendance: "attendance"
       }[type];
       if (key && !Object.prototype.hasOwnProperty.call(result, key)) {
         throw new Error("Unexpected response from the Apps Script deployment.");
@@ -1083,6 +1246,35 @@
           return { ok: true };
         }
 
+        if (action === "create_attendance_session") {
+          const attendance = mockGet("attendance");
+          const sessionId = `session-${payload.date}`;
+          if (attendance.sessions.some((session) => session.date === payload.date)) {
+            throw new Error("An attendance session already exists for that date.");
+          }
+          attendance.sessions.push({ id: sessionId, date: payload.date });
+          attendance.records.push(...attendance.members.map((member) => ({
+            sessionId,
+            memberId: member.id,
+            status: "Unmarked"
+          })));
+          mockSet("attendance", attendance);
+          return { ok: true, attendance };
+        }
+
+        if (action === "save_attendance") {
+          const attendance = mockGet("attendance");
+          attendance.members = payload.members;
+          attendance.records = attendance.records.filter((record) => record.sessionId !== payload.sessionId);
+          attendance.records.push(...payload.records);
+          mockSet("attendance", attendance);
+          return { ok: true, attendance };
+        }
+
+        if (action === "import_attendance") {
+          throw new Error("Roster import requires the deployed Apps Script connection.");
+        }
+
         return { ok: false, error: "Unknown action" };
       }
 
@@ -1142,13 +1334,14 @@
 
     async function loadDashboard() {
       try {
-        const [settings, events, resources, announcements, mentors, content] = await Promise.all([
+        const [settings, events, resources, announcements, mentors, content, attendance] = await Promise.all([
           apiGet("settings"),
-          apiGet("events"),
+          fetchCalendarEvents(),
           apiGet("resources"),
           apiGet("announcements"),
           apiGet("mentors"),
-          apiGet("site_content")
+          apiGet("site_content"),
+          apiGet("attendance")
         ]);
         renderSettings(settings);
         renderEvents(events);
@@ -1156,9 +1349,52 @@
         renderAnnouncements(announcements);
         renderMentors(mentors);
         await renderPageContent(content);
+        renderAttendance(attendance);
       } catch (error) {
         showToast(error.message || "Error loading dashboard data", "error");
       }
+    }
+
+    function setCalendarSyncStatus(state, detail = "") {
+      const status = document.getElementById("calendarSyncStatus");
+      const labels = {
+        checking: "Checking Google Calendar",
+        syncing: "Syncing with Google Calendar",
+        connected: "Google Calendar connected",
+        error: "Google Calendar sync issue"
+      };
+      const details = {
+        checking: "Checking calendar access and loading events...",
+        syncing: "Saving changes to the team calendar...",
+        connected: "Events loaded successfully",
+        error: "Unable to verify calendar access"
+      };
+
+      status.dataset.state = state;
+      document.getElementById("calendarSyncLabel").textContent = labels[state] || labels.error;
+      document.getElementById("calendarSyncDetail").textContent = detail || details[state] || details.error;
+      if (state === "connected") lastCalendarCheck = new Date();
+
+      const lastChecked = lastCalendarCheck
+        ? `Last successful check ${lastCalendarCheck.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`
+        : "No successful checks yet";
+      document.getElementById("calendarSyncLastChecked").textContent = lastChecked;
+    }
+
+    async function fetchCalendarEvents() {
+      setCalendarSyncStatus("checking");
+      try {
+        const events = await apiGet("events");
+        setCalendarSyncStatus("connected");
+        return events;
+      } catch (error) {
+        setCalendarSyncStatus("error", error.message || "Unable to load Google Calendar events");
+        throw error;
+      }
+    }
+
+    async function refreshCalendarEvents() {
+      renderEvents(await fetchCalendarEvents());
     }
 
     function renderSettings(settings) {
@@ -1347,6 +1583,126 @@
       });
     }
 
+    function formatAttendanceSessionDate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return String(value || "");
+      return parseAdminDateKey(value).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    function renderAttendance(data) {
+      attendanceData = {
+        members: Array.isArray(data?.members) ? data.members : [],
+        sessions: Array.isArray(data?.sessions) ? data.sessions : [],
+        records: Array.isArray(data?.records) ? data.records : [],
+        imported: Boolean(data?.imported)
+      };
+
+      const sessionSelect = document.getElementById("attendanceSessionSelect");
+      const existingSession = attendanceData.sessions.some((session) => session.id === selectedAttendanceSessionId);
+      if (!existingSession) {
+        selectedAttendanceSessionId = attendanceData.sessions.length
+          ? attendanceData.sessions[attendanceData.sessions.length - 1].id
+          : "";
+      }
+
+      sessionSelect.replaceChildren(new Option("Choose a session", ""));
+      attendanceData.sessions.forEach((session) => {
+        sessionSelect.add(new Option(formatAttendanceSessionDate(session.date), session.id));
+      });
+      sessionSelect.value = selectedAttendanceSessionId;
+      sessionSelect.disabled = attendanceData.sessions.length === 0;
+
+      const sessionDateInput = document.getElementById("attendanceSessionDate");
+      if (!sessionDateInput.value) sessionDateInput.value = formatAdminDateKey(new Date());
+      document.querySelector("#attendanceSessionForm button").disabled = attendanceData.members.length === 0 || attendanceDirty;
+      document.getElementById("attendanceImportButton").hidden = attendanceData.imported || attendanceData.members.length > 0;
+
+      const summaryParts = [`${attendanceData.members.length} team member${attendanceData.members.length === 1 ? "" : "s"}`];
+      summaryParts.push(`${attendanceData.sessions.length} session${attendanceData.sessions.length === 1 ? "" : "s"}`);
+      if (attendanceData.imported) summaryParts.push("existing roster imported");
+      document.getElementById("attendanceSummary").textContent = summaryParts.join(" · ");
+
+      const empty = document.getElementById("attendanceEmpty");
+      const tableWrap = document.getElementById("attendanceTableWrap");
+      const rows = document.getElementById("attendanceRows");
+      rows.replaceChildren();
+      empty.hidden = attendanceData.members.length > 0;
+      tableWrap.hidden = attendanceData.members.length === 0;
+      if (!attendanceData.members.length) {
+        empty.textContent = attendanceData.imported
+          ? "No roster members yet. Add a member to get started."
+          : "Import the existing roster or add a member to get started.";
+      }
+
+      const selectedRecords = new Map(attendanceData.records
+        .filter((record) => record.sessionId === selectedAttendanceSessionId)
+        .map((record) => [record.memberId, record.status]));
+      const statusOptions = ["Unmarked", "Present", "Absent", "Excused"];
+
+      attendanceData.members.forEach((member) => {
+        const row = document.createElement("tr");
+        row.dataset.memberId = member.id;
+        const fields = [
+          ["name", member.name, "Member name"],
+          ["teamId", member.teamId, "Team ID"],
+          ["competitionRole", member.competitionRole, "Competition role"],
+          ["permissionSlip", member.permissionSlip, "Permission slip"]
+        ];
+
+        fields.forEach(([field, value, label]) => {
+          const cell = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = `attendance-field${field === "permissionSlip" ? " attendance-permission" : ""}`;
+          input.value = value || "";
+          input.setAttribute("aria-label", `${label} for ${member.name || "new member"}`);
+          input.dataset.memberField = field;
+          input.addEventListener("input", () => {
+            member[field] = input.value;
+            attendanceDirty = true;
+            document.getElementById("saveAttendanceButton").disabled = false;
+            document.querySelector("#attendanceSessionForm button").disabled = true;
+          });
+          cell.appendChild(input);
+          row.appendChild(cell);
+        });
+
+        const statusCell = document.createElement("td");
+        const statusSelect = document.createElement("select");
+        statusSelect.className = "attendance-field";
+        statusSelect.setAttribute("aria-label", `Attendance for ${member.name || "new member"}`);
+        statusSelect.disabled = !selectedAttendanceSessionId;
+        statusOptions.forEach((status) => statusSelect.add(new Option(status, status)));
+        statusSelect.value = statusOptions.includes(selectedRecords.get(member.id))
+          ? selectedRecords.get(member.id)
+          : "Unmarked";
+        statusSelect.addEventListener("change", () => {
+          const record = attendanceData.records.find((item) =>
+            item.sessionId === selectedAttendanceSessionId && item.memberId === member.id
+          );
+          if (record) record.status = statusSelect.value;
+          else attendanceData.records.push({
+            sessionId: selectedAttendanceSessionId,
+            memberId: member.id,
+            status: statusSelect.value
+          });
+          attendanceDirty = true;
+          document.getElementById("saveAttendanceButton").disabled = false;
+          document.querySelector("#attendanceSessionForm button").disabled = true;
+        });
+        statusCell.appendChild(statusSelect);
+        row.appendChild(statusCell);
+        rows.appendChild(row);
+      });
+
+      const saveButton = document.getElementById("saveAttendanceButton");
+      saveButton.disabled = !attendanceDirty;
+      saveButton.textContent = selectedAttendanceSessionId ? "Save roster & attendance" : "Save roster";
+    }
+
     function beginEditEvent(event) {
       selectedAdminDate = event.date || formatAdminDateKey(new Date());
       const eventDate = parseAdminDateKey(selectedAdminDate);
@@ -1443,6 +1799,7 @@
       document.getElementById("announcementEndDate").value = announcement.endDate || "";
       document.getElementById("saveAnnouncementButton").textContent = "Save Announcement";
       document.getElementById("cancelAnnouncementEditButton").hidden = false;
+      renderAnnouncementPreview();
       document.getElementById("announcementForm").scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
@@ -1451,6 +1808,32 @@
       document.getElementById("announcementEditId").value = "";
       document.getElementById("saveAnnouncementButton").textContent = "Add Announcement";
       document.getElementById("cancelAnnouncementEditButton").hidden = true;
+      renderAnnouncementPreview();
+    }
+
+    function renderAnnouncementPreview() {
+      const title = document.getElementById("announcementTitle").value.trim();
+      const message = document.getElementById("announcementMessage").value.trim();
+      const previewTitle = document.getElementById("announcementPreviewTitle");
+      const previewMessage = document.getElementById("announcementPreviewMessage");
+
+      previewTitle.textContent = title || "Your announcement title";
+      previewMessage.textContent = message || "Your announcement message will appear here.";
+      previewTitle.classList.toggle("announcement-preview-placeholder", !title);
+      previewMessage.classList.toggle("announcement-preview-placeholder", !message);
+
+      const startDate = document.getElementById("announcementStartDate").value;
+      const endDate = document.getElementById("announcementEndDate").value;
+      const formatDate = (value) => parseAdminDateKey(value).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+      const schedule = [
+        startDate ? `Starts ${formatDate(startDate)}` : "Starts immediately",
+        endDate ? `Until ${formatDate(endDate)}` : "No end date"
+      ];
+      document.getElementById("announcementPreviewSchedule").textContent = schedule.join(" · ");
     }
 
     function renderMentors(mentors) {
@@ -1557,10 +1940,12 @@
     async function deleteEvent(event) {
       if (!confirm(`Delete "${event.title}" from Google Calendar and the website?`)) return;
       try {
+        setCalendarSyncStatus("syncing", "Deleting the event from Google Calendar...");
         await apiPost("delete_event", { id: event.id, calendarEventId: event.calendarEventId });
+        await refreshCalendarEvents();
         showToast("Event deleted from Google Calendar", "success");
-        renderEvents(await apiGet("events"));
       } catch (error) {
+        setCalendarSyncStatus("error", error.message || "Unable to delete the Google Calendar event");
         showToast(error.message || "Error saving", "error");
       }
     }
@@ -1656,6 +2041,113 @@
     window.addEventListener("hashchange", () => updateAdminView());
     updateAdminView();
 
+    document.getElementById("attendanceSessionSelect").addEventListener("change", (event) => {
+      if (attendanceDirty && !confirm("Discard unsaved roster and attendance changes?")) {
+        event.currentTarget.value = selectedAttendanceSessionId;
+        return;
+      }
+      attendanceDirty = false;
+      selectedAttendanceSessionId = event.currentTarget.value;
+      renderAttendance(attendanceData);
+    });
+
+    document.getElementById("attendanceSessionForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (attendanceDirty) {
+        showToast("Save roster and attendance changes before creating a session", "error");
+        return;
+      }
+
+      const button = event.currentTarget.querySelector("button");
+      const date = document.getElementById("attendanceSessionDate").value;
+      setButtonLoading(button, true, "Creating...");
+      try {
+        const result = await apiPost("create_attendance_session", { date });
+        const newSession = result.attendance.sessions.find((session) => session.date === date);
+        selectedAttendanceSessionId = newSession ? newSession.id : "";
+        attendanceDirty = false;
+        renderAttendance(result.attendance);
+        showToast("Attendance session created", "success");
+      } catch (error) {
+        showToast(error.message || "Could not create attendance session", "error");
+      } finally {
+        setButtonLoading(button, false);
+        button.disabled = attendanceData.members.length === 0 || attendanceDirty;
+      }
+    });
+
+    document.getElementById("attendanceImportButton").addEventListener("click", async (event) => {
+      if (!confirm("Import names, team IDs, competition roles, permission-slip status, and existing attendance history? Phone numbers and notes will be excluded. The original spreadsheet will not be changed.")) return;
+      const button = event.currentTarget;
+      setButtonLoading(button, true, "Importing...");
+      try {
+        const result = await apiPost("import_attendance");
+        selectedAttendanceSessionId = "";
+        attendanceDirty = false;
+        renderAttendance(result.attendance);
+        showToast("Roster and attendance history imported", "success");
+      } catch (error) {
+        showToast(error.message || "Could not import the attendance roster", "error");
+      } finally {
+        setButtonLoading(button, false);
+      }
+    });
+
+    document.getElementById("addAttendanceMemberButton").addEventListener("click", () => {
+      attendanceData.members.push({
+        id: `member-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: "",
+        teamId: "",
+        competitionRole: "",
+        permissionSlip: ""
+      });
+      attendanceDirty = true;
+      renderAttendance(attendanceData);
+      document.getElementById("saveAttendanceButton").disabled = false;
+      document.querySelector("#attendanceSessionForm button").disabled = true;
+    });
+
+    document.getElementById("saveAttendanceButton").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      const rows = [...document.querySelectorAll("#attendanceRows tr")];
+      const members = rows.map((row) => {
+        const existing = attendanceData.members.find((member) => member.id === row.dataset.memberId);
+        const fieldValue = (field) => row.querySelector(`[data-member-field="${field}"]`).value.trim();
+        return {
+          ...existing,
+          id: row.dataset.memberId,
+          name: fieldValue("name"),
+          teamId: fieldValue("teamId"),
+          competitionRole: fieldValue("competitionRole"),
+          permissionSlip: fieldValue("permissionSlip")
+        };
+      });
+      const records = selectedAttendanceSessionId
+        ? rows.map((row) => ({
+          sessionId: selectedAttendanceSessionId,
+          memberId: row.dataset.memberId,
+          status: row.querySelector("select").value
+        }))
+        : [];
+      setButtonLoading(button, true, "Saving...");
+      try {
+        const result = await apiPost("save_attendance", {
+          sessionId: selectedAttendanceSessionId,
+          members,
+          records
+        });
+        attendanceDirty = false;
+        renderAttendance(result.attendance);
+        showToast("Roster and attendance saved", "success");
+      } catch (error) {
+        showToast(error.message || "Could not save attendance", "error");
+      } finally {
+        setButtonLoading(button, false);
+        button.disabled = !attendanceDirty;
+        button.textContent = selectedAttendanceSessionId ? "Save roster & attendance" : "Save roster";
+      }
+    });
+
     document.getElementById("lockButton").addEventListener("click", () => {
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
       sessionStorage.removeItem(ADMIN_TOKEN_KEY);
@@ -1715,11 +2207,13 @@
         visibility: document.getElementById("eventVisibility").value
       };
       try {
+        setCalendarSyncStatus("syncing", editId ? "Updating the event in Google Calendar..." : "Adding the event to Google Calendar...");
         await apiPost(editId ? "update_event" : "add_event", payload);
         resetEventForm();
-        renderEvents(await apiGet("events"));
+        await refreshCalendarEvents();
         showToast("Saved to Google Calendar and the website", "success");
       } catch (error) {
+        setCalendarSyncStatus("error", error.message || "Unable to save the Google Calendar event");
         showToast(error.message || "Error saving event", "error");
       } finally {
         setButtonLoading(button, false);
@@ -1753,6 +2247,13 @@
       adminCalendarMonth = new Date(date.getFullYear(), date.getMonth(), 1);
       renderAdminCalendar();
     });
+
+    ["announcementTitle", "announcementMessage", "announcementStartDate", "announcementEndDate"].forEach((id) => {
+      const field = document.getElementById(id);
+      field.addEventListener("input", renderAnnouncementPreview);
+      field.addEventListener("change", renderAnnouncementPreview);
+    });
+    renderAnnouncementPreview();
 
     document.getElementById("announcementForm").addEventListener("submit", async (event) => {
       event.preventDefault();
