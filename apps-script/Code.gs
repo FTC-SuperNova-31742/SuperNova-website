@@ -331,6 +331,10 @@ function setAdminSetting(key, value) {
 
 function getAdminSetting(key) {
   const sheet = getOrCreateAdminSheet(ADMIN_SETTINGS_SHEET);
+  if (sheet.getLastRow() < 1) {
+    sheet.getRange(1, 1, 1, 2).setValues([["Key", "Value"]]);
+    return "";
+  }
   if (sheet.getLastRow() < 2) return "";
   const values = sheet.getRange(1, 1, sheet.getLastRow(), 2).getValues();
   const row = values.find((item) => String(item[0]).trim() === key);

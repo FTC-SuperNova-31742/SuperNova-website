@@ -17,7 +17,7 @@ Connected spreadsheets:
 - Scouting spreadsheet: `https://docs.google.com/spreadsheets/d/1uxxjEoRYpS1YpkFnztJhX04xxVE3xNB92xFkl--5Jfc/edit`
 - Admin spreadsheet: `https://docs.google.com/spreadsheets/d/1ns9RLojmf8AaNKSYVvqHISWrg9uHx3tzrH2rEga8kwM/edit`
 
-The scouting data tab is `Pit Scouting Data`. The admin spreadsheet contains `Settings`, `Events`, `Resources`, `Announcements`, `Mentors`, and `Page Content` tabs.
+The scouting data tab is `Pit Scouting Data`. The admin spreadsheet contains `Settings`, `Events`, `Resources`, `Announcements`, `Mentors`, `Page Content`, and (when attendance is used) `Attendance Roster`, `Attendance Sessions`, and `Attendance Records`.
 
 1. Create or open the Google Sheet that should store all scouting entries.
 2. In the sheet, open **Extensions > Apps Script**.
@@ -34,11 +34,13 @@ After deployment:
 - The upcoming events list combines public admin-managed events with non-private events from the team calendar (`bvmsftc@gmail.com`).
 - Admin event edits create, update, and delete matching events in the team Google Calendar.
 - Announcements, mentor profiles, and editable page copy are stored in the admin spreadsheet and read by the public website.
+- The admin-only Attendance view can import the linked roster's names, team IDs, competition roles, permission-slip status, and attendance history into the admin spreadsheet. It deliberately excludes phone numbers and free-form notes, and does not modify the source spreadsheet.
+- After deployment, open Attendance in the admin dashboard and choose **Import existing roster** once. New sessions and attendance changes are stored in the three attendance tabs in the admin spreadsheet; they are not exposed through public website endpoints.
 - Photos are uploaded to a Google Drive folder named `SuperNOVA 31742 Pit Scouting Photos`.
 - The `Photo URL` column contains a link to each uploaded photo.
 - The website checks the sheet on navigation and every 30 seconds.
 - Existing entries remain available locally if the Web App is temporarily unreachable.
 
-Redeploy the Apps Script after changing `Code.gs`. Run `getTeamCalendar` from the Apps Script editor once to authorize Calendar access, then use **Deploy > Manage deployments > Edit > Version > New version > Deploy**. Editing the script without deploying a new version does not update the live `/exec` URL. If you create a different deployment instead, update both website URL constants above.
+Redeploy the Apps Script after changing `Code.gs`. The first attendance import also requires the Apps Script owner to have access to the linked roster spreadsheet. Run `getTeamCalendar` from the Apps Script editor once to authorize Calendar access, then use **Deploy > Manage deployments > Edit > Version > New version > Deploy**. Editing the script without deploying a new version does not update the live `/exec` URL. If you create a different deployment instead, update both website URL constants above.
 
 To confirm the correct version is live, open the Admin Web App URL with `?action=public_events`. It should return JSON containing an `events` array; a response containing only the generic `service` field means the URL is still serving an older script version. The admin dashboard also checks its API version and reports when the script needs redeployment. Publish the website repository changes as well.

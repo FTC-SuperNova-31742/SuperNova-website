@@ -1100,6 +1100,7 @@
     let selectedAdminDate = formatAdminDateKey(new Date());
     let lastCalendarCheck = null;
     let attendanceData = { members: [], sessions: [], records: [], imported: false };
+    let attendanceSavedData = { members: [], sessions: [], records: [], imported: false };
     let selectedAttendanceSessionId = "";
     let attendanceDirty = false;
 
@@ -1599,6 +1600,12 @@
         records: Array.isArray(data?.records) ? data.records : [],
         imported: Boolean(data?.imported)
       };
+      attendanceSavedData = {
+        members: attendanceData.members.map((member) => ({ ...member })),
+        sessions: attendanceData.sessions.map((session) => ({ ...session })),
+        records: attendanceData.records.map((record) => ({ ...record })),
+        imported: attendanceData.imported
+      };
 
       const sessionSelect = document.getElementById("attendanceSessionSelect");
       const existingSession = attendanceData.sessions.some((session) => session.id === selectedAttendanceSessionId);
@@ -1620,8 +1627,14 @@
       document.querySelector("#attendanceSessionForm button").disabled = attendanceData.members.length === 0 || attendanceDirty;
       document.getElementById("attendanceImportButton").hidden = attendanceData.imported || attendanceData.members.length > 0;
 
+      const selectedStatuses = attendanceData.records
+        .filter((record) => record.sessionId === selectedAttendanceSessionId)
+        .map((record) => record.status);
+      const presentCount = selectedStatuses.filter((status) => status === "Present").length;
+      const absentCount = selectedStatuses.filter((status) => status === "Absent").length;
       const summaryParts = [`${attendanceData.members.length} team member${attendanceData.members.length === 1 ? "" : "s"}`];
       summaryParts.push(`${attendanceData.sessions.length} session${attendanceData.sessions.length === 1 ? "" : "s"}`);
+      if (selectedAttendanceSessionId) summaryParts.push(`${presentCount} present · ${absentCount} absent`);
       if (attendanceData.imported) summaryParts.push("existing roster imported");
       document.getElementById("attendanceSummary").textContent = summaryParts.join(" · ");
 
@@ -2042,12 +2055,21 @@
     updateAdminView();
 
     document.getElementById("attendanceSessionSelect").addEventListener("change", (event) => {
+      const requestedSessionId = event.currentTarget.value;
       if (attendanceDirty && !confirm("Discard unsaved roster and attendance changes?")) {
         event.currentTarget.value = selectedAttendanceSessionId;
         return;
       }
+      if (attendanceDirty) {
+        attendanceData = {
+          members: attendanceSavedData.members.map((member) => ({ ...member })),
+          sessions: attendanceSavedData.sessions.map((session) => ({ ...session })),
+          records: attendanceSavedData.records.map((record) => ({ ...record })),
+          imported: attendanceSavedData.imported
+        };
+      }
       attendanceDirty = false;
-      selectedAttendanceSessionId = event.currentTarget.value;
+      selectedAttendanceSessionId = requestedSessionId;
       renderAttendance(attendanceData);
     });
 
